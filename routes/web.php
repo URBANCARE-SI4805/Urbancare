@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;
@@ -192,3 +193,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('aspirasi.destroy');
 });
 // === Akhir PBI-11 ===
+
+// === PBI-13 (SCRUM-18) - Farhan ===
+Route::middleware('auth')->prefix('notifikasi')->name('notifikasi.')->group(function () {
+    Route::get('/', [NotifikasiController::class, 'index'])->name('index');
+    Route::post('/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('baca-semua');
+    Route::patch('/{notifikasi}/baca', [NotifikasiController::class, 'baca'])
+        ->whereNumber('notifikasi')
+        ->name('baca');
+    Route::delete('/{notifikasi}', [NotifikasiController::class, 'destroy'])
+        ->whereNumber('notifikasi')
+        ->name('destroy');
+});
+// === Akhir PBI-13 ===
