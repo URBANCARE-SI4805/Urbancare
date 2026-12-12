@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasiController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\ProgramPemeliharaanController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EdukasiController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;
@@ -192,3 +194,14 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('aspirasi.destroy');
 });
 // === Akhir PBI-11 ===
+
+// === PBI-15 (SCRUM-20) - Siti ===
+Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
+Route::get('/edukasi/{edukasi:slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('edukasi', AdminKontenEdukasiController::class)
+        ->parameters(['edukasi' => 'edukasi'])
+        ->whereNumber('edukasi');
+});
+// === Akhir PBI-15 ===
