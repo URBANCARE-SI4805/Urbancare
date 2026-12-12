@@ -21,6 +21,7 @@ use App\Http\Controllers\Petugas\JadwalPenangananController;
 use App\Http\Controllers\Petugas\TugasController;
 use App\Http\Controllers\Warga\AspirasiSaranController as WargaAspirasiSaranController;
 use App\Http\Controllers\Warga\BerandaController;
+use App\Http\Controllers\Warga\LacakLaporanController;
 use App\Http\Controllers\Warga\LaporanController;
 use App\Http\Controllers\Warga\UlasanPenangananController as WargaUlasanPenangananController;
 use Illuminate\Support\Facades\Route;
@@ -122,6 +123,8 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 // === Akhir PBI-09 ===
 
 // === PBI-12: Pelacakan Laporan Warga (Rafli) ===
+Route::get('/lacak', [LacakLaporanController::class, 'index'])->name('warga.lacak');
+
 Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('laporan/{laporan}', [LaporanController::class, 'show'])
         ->whereNumber('laporan')
