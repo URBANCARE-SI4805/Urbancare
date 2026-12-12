@@ -27,6 +27,19 @@
 
             <div class="flex items-center gap-3 text-sm">
                 @auth
+                    @if (\Illuminate\Support\Facades\Route::has('notifikasi.index'))
+                        @php($belumDibacaWarga = $pengguna->notifikasiBelumDibaca()->count())
+                        <a href="{{ route('notifikasi.index') }}"
+                           aria-label="Notifikasi"
+                           class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-gray-700 hover:bg-gray-50">
+                            <span>Notifikasi</span>
+                            @if ($belumDibacaWarga > 0)
+                                <span class="rounded-full bg-red-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                                    {{ $belumDibacaWarga > 99 ? '99+' : $belumDibacaWarga }}
+                                </span>
+                            @endif
+                        </a>
+                    @endif
                     <span class="font-medium">{{ $pengguna->name }}</span>
                     @if (\Illuminate\Support\Facades\Route::has('logout'))
                         <form method="POST" action="{{ route('logout') }}">
