@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\TransisiStatusTidakValid;
 use App\Models\Laporan;
+use App\Models\RiwayatLaporan;
 use App\Models\StatusLaporan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -152,9 +153,36 @@ class StatusLaporanService
         return $laporan->refresh();
     }
 
+    public function catatPembuatan(Laporan $laporan, User $pelapor, ?string $catatan = null): RiwayatLaporan
+    {
+        return RiwayatLaporan::create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_user' => $pelapor->id_user,
+            'id_status' => StatusLaporan::MENUNGGU_VERIFIKASI,
+            'catatan' => $catatan ?: 'Laporan baru dibuat oleh warga dan menunggu verifikasi admin.',
+        ]);
+    }
+
+    public function catatProgresTambahan(Laporan $laporan, User $petugas, string $catatan): RiwayatLaporan
+    {
+        $this->pastikanPetugasTugas($laporan, $petugas);
+
+        return RiwayatLaporan::create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_user' => $petugas->id_user,
+            'id_status' => StatusLaporan::DIPROSES,
+            'catatan' => $catatan,
+        ]);
+    }
+
     protected function catatRiwayat(Laporan $laporan, User $oleh, int $idStatus, ?string $catatan): void
     {
-        // Diisi oleh Lutfi (PBI-14, Sprint 3): simpan baris riwayat_laporan.
+        RiwayatLaporan::create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_user' => $oleh->id_user,
+            'id_status' => $idStatus,
+            'catatan' => $catatan,
+        ]);
     }
 
     protected function kirimNotifikasi(Laporan $laporan, int $idStatus): void

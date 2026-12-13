@@ -39,6 +39,8 @@ class ProgresPenangananService
             return DB::transaction(function () use ($laporan, $petugas, $catatan, $fotoBukti, $statusSekarang, &$tersimpan) {
                 if ($statusSekarang === StatusLaporan::DITUGASKAN) {
                     $this->statusService->mulaiProses($laporan, $petugas, $catatan);
+                } else {
+                    $this->statusService->catatProgresTambahan($laporan, $petugas, $catatan);
                 }
 
                 $progres = ProgresPenanganan::create([

@@ -11,6 +11,7 @@ use App\Models\Lampiran;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
 use App\Models\Wilayah;
+use App\Services\StatusLaporanService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -97,13 +98,13 @@ class LaporanController extends Controller
         return view('warga.laporan.create', $this->dataForm(new Laporan));
     }
 
-    public function store(StoreLaporanRequest $request)
+    public function store(StoreLaporanRequest $request, StatusLaporanService $statusService)
     {
         $pengguna = $request->user();
         $tersimpan = [];
 
         try {
-            $laporan = DB::transaction(function () use ($request, $pengguna, &$tersimpan) {
+            $laporan = DB::transaction(function () use ($request, $pengguna, $statusService, &$tersimpan) {
                 $laporan = Laporan::create([
                     ...$request->safe()->only([
                         'id_kategori',
@@ -129,6 +130,8 @@ class LaporanController extends Controller
                         'uploaded_at' => now(),
                     ]);
                 }
+
+                $statusService->catatPembuatan($laporan, $pengguna);
 
                 return $laporan;
             });
