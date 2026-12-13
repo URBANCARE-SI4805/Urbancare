@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\ProgramPemeliharaanController;
+use App\Http\Controllers\Admin\RiwayatLaporanController as AdminRiwayatLaporanController;
 use App\Http\Controllers\Admin\UlasanPenangananController as AdminUlasanPenangananController;
 use App\Http\Controllers\Admin\UnitPenangananController;
 use App\Http\Controllers\Admin\VerifikasiController;
@@ -206,3 +207,12 @@ Route::middleware('auth')->prefix('notifikasi')->name('notifikasi.')->group(func
         ->name('destroy');
 });
 // === Akhir PBI-13 ===
+
+// === PBI-14 (SCRUM-19) - Lutfi ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('riwayat', [AdminRiwayatLaporanController::class, 'index'])->name('riwayat.index');
+    Route::get('riwayat/{laporan}', [AdminRiwayatLaporanController::class, 'show'])
+        ->whereNumber('laporan')
+        ->name('riwayat.show');
+});
+// === Akhir PBI-14 ===

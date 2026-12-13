@@ -131,6 +131,7 @@ class LaporanController extends Controller
                     ]);
                 }
 
+                $statusService->catatPembuatan($laporan, $pengguna);
                 $statusService->kirimNotifikasiLaporanBaru($laporan);
 
                 return $laporan;

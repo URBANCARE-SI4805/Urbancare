@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             LaporanContohSeeder::class,
             InspeksiFasilitasSeeder::class,
             JadwalPenangananSeeder::class,
+            RiwayatLaporanSeeder::class,
         ]);
     }
 }
