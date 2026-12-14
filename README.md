@@ -22,7 +22,7 @@ Setiap anggota memiliki alokasi resmi **3 Product Backlog Item (PBI)** serta tan
 | :--- | :--- | :--- | :--- |
 | `102022400006` | **Fie Amrina Salsabila** | `PBI-04` (`SCRUM-10`), `PBI-06` (`SCRUM-9`), `PBI-11` (`SCRUM-15`) | Menguji `PBI-02`, `PBI-07`, `PBI-12` (karya Rafli) |
 | `102022400025` | **Muhammad Rafli Al Faruqi** | `PBI-02` (`SCRUM-6`), `PBI-07` (`SCRUM-11`), `PBI-12` (`SCRUM-17`) | Menguji `PBI-05`, `PBI-08`, `PBI-13` (karya Farhan) |
-| `102022400069` | **Siti Fadhilah Nur Nisrina** | `PBI-01` (`SCRUM-5`), `PBI-10` (`SCRUM-14`), `PBI-15` (`SCRUM-20`) | Menguji `PBI-04`, `PBI-06`, `PBI-11` (karya Fie) |
+| `102022400069` | **Siti Fadhilah Nur Nisrina** | `PBI-01` (`SCRUM-5`), `PBI-10` (`SCRUM-14`), `PBI-15` (`SCRUM-20`), `PBI-16` (`SCRUM-24`) | Menguji `PBI-04`, `PBI-06`, `PBI-11` (karya Fie) |
 | `102022400272` | **Lutfi Ardhya Tri Kusumawardhani** | `PBI-03` (`SCRUM-7`), `PBI-09` (`SCRUM-13`), `PBI-14` (`SCRUM-19`) | Menguji `PBI-01`, `PBI-10`, `PBI-15` (karya Siti) |
 | `102022430002` | **Farhan Zulfadhli** | `PBI-05` (`SCRUM-16`), `PBI-08` (`SCRUM-12`), `PBI-13` (`SCRUM-18`) | Menguji `PBI-03`, `PBI-09`, `PBI-14` (karya Lutfi) |
 
@@ -45,7 +45,8 @@ Setiap anggota memiliki alokasi resmi **3 Product Backlog Item (PBI)** serta tan
 | **SCRUM Sprint 2**<br>*(3 Dec – 15 Dec)* | `SCRUM-18` | PBI-13 | `KP-09` | Notifikasi Perubahan Status Laporan dan Penugasan | Farhan |
 | **SCRUM Sprint 2**<br>*(3 Dec – 15 Dec)* | `SCRUM-19` | PBI-14 | `KP-10` | Pencatatan dan Tampilan Riwayat Aktivitas Sistem | Lutfi |
 | **SCRUM Sprint 2**<br>*(3 Dec – 15 Dec)* | `SCRUM-20` | PBI-15 | `KF-13`, `KF-14` | Pengelolaan Chat Bantuan Admin dan Pengelolaan Konten Edukasi Kota | Siti |
-| **Evaluasi & UAT** | `SCRUM-21` | PBI-16 | Lintas `KF`/`KP` | Perbaikan dan Penyempurnaan Berdasarkan Hasil User Acceptance Testing (UAT) | Tim |
+| **SCRUM Sprint 2**<br>*(3 Dec – 15 Dec)* | `SCRUM-24` | PBI-16 | `KP-11` | Laporan dan Ekspor Rekap ke CSV oleh Admin | Siti |
+| **SCRUM Sprint 2**<br>*(3 Dec – 15 Dec)* | `SCRUM-25` | PBI-17 | Cross-UAT | Pelaksanaan dan Dokumentasi Hasil User Acceptance Testing (UAT) Manual & Otomatis | Tim |
 
 ---
 
