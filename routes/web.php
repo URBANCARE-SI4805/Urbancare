@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasiController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PercakapanBantuanController as AdminPercakapanBantuanController;
 use App\Http\Controllers\Admin\PrioritasController;
@@ -264,3 +265,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('percakapan.destroy');
 });
 // === Akhir PBI-15 ===
+
+// === PBI-16 (SCRUM-24) - Siti ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/ekspor', [AdminLaporanController::class, 'ekspor'])->name('laporan.ekspor');
+    Route::get('laporan/{laporan}', [AdminLaporanController::class, 'show'])
+        ->whereNumber('laporan')
+        ->name('laporan.show');
+});
+// === Akhir PBI-16 ===
