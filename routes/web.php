@@ -19,6 +19,8 @@ use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EdukasiController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;

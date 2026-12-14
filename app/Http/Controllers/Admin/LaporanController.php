@@ -34,7 +34,7 @@ class LaporanController extends Controller
         $daftarStatus = StatusLaporan::orderBy('id_status')->get();
         $daftarKategori = KategoriMasalah::orderBy('nama_kategori')->get();
         $daftarKecamatan = Wilayah::kecamatan()->orderBy('nama_wilayah')->get();
-        $daftarKelurahan = Wilayah::kelurahan()->with('induk')->orderBy('nama_wilayah')->get();
+        $daftarKelurahan = Wilayah::query()->kelurahan()->with('induk')->orderBy('nama_wilayah')->get();
 
         $filter = $this->ambilFilter($request, $daftarStatus, $daftarKategori, $daftarKecamatan, $daftarKelurahan);
 
@@ -96,7 +96,7 @@ class LaporanController extends Controller
         $daftarStatus = StatusLaporan::orderBy('id_status')->get();
         $daftarKategori = KategoriMasalah::orderBy('nama_kategori')->get();
         $daftarKecamatan = Wilayah::kecamatan()->orderBy('nama_wilayah')->get();
-        $daftarKelurahan = Wilayah::kelurahan()->orderBy('nama_wilayah')->get();
+        $daftarKelurahan = Wilayah::query()->kelurahan()->orderBy('nama_wilayah')->get();
 
         $filter = $this->ambilFilter($request, $daftarStatus, $daftarKategori, $daftarKecamatan, $daftarKelurahan);
 

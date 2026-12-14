@@ -21,8 +21,10 @@ class LayoutTest extends TestCase
             ->assertSee('Statistik Laporan Warga')
             ->assertSee('Dashboard')
             ->assertSee('Verifikasi Laporan')
+            ->assertSee('Semua Laporan')
             ->assertSee('Kategori Masalah')
-            ->assertSee('Segera');
+            ->assertSee('Riwayat Aktivitas')
+            ->assertSee('Notifikasi');
     }
 
     public function test_menu_menjadi_link_otomatis_jika_route_ada(): void
