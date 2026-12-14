@@ -14,6 +14,74 @@ use InvalidArgumentException;
 
 class TugasController extends Controller
 {
+    public function index(Request $request)
+    {
+        $idPetugas = $request->user()->id_user;
+        $statusValid = [
+            StatusLaporan::DITUGASKAN,
+            StatusLaporan::DIPROSES,
+            StatusLaporan::SELESAI,
+        ];
+
+        $cari = trim((string) $request->query('cari', ''));
+        $statusDipilih = trim((string) $request->query('status', ''));
+        if ($statusDipilih !== '' && ! in_array((int) $statusDipilih, $statusValid, true)) {
+            $statusDipilih = '';
+        }
+
+        $jumlahPerStatus = Laporan::query()
+            ->where('id_petugas', $idPetugas)
+            ->whereIn('id_status', $statusValid)
+            ->selectRaw('id_status, COUNT(*) as total')
+            ->groupBy('id_status')
+            ->pluck('total', 'id_status');
+
+        $ringkasan = [
+            'ditugaskan' => (int) ($jumlahPerStatus[StatusLaporan::DITUGASKAN] ?? 0),
+            'diproses' => (int) ($jumlahPerStatus[StatusLaporan::DIPROSES] ?? 0),
+            'selesai' => (int) ($jumlahPerStatus[StatusLaporan::SELESAI] ?? 0),
+        ];
+
+        $daftarStatus = StatusLaporan::query()
+            ->whereIn('id_status', $statusValid)
+            ->orderBy('id_status')
+            ->get();
+
+        $daftarTugas = Laporan::query()
+            ->leftJoin('prioritas', 'laporan.id_prioritas', '=', 'prioritas.id_prioritas')
+            ->select('laporan.*')
+            ->with(['kategori', 'wilayah.induk', 'prioritas', 'status'])
+            ->where('laporan.id_petugas', $idPetugas)
+            ->whereIn('laporan.id_status', $statusValid)
+            ->when($statusDipilih !== '', fn ($q) => $q->where('laporan.id_status', (int) $statusDipilih))
+            ->when($cari !== '', function ($q) use ($cari) {
+                if (preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok) === 1) {
+                    $q->where('laporan.id_laporan', (int) $cocok[1]);
+                } else {
+                    $q->where(function ($sub) use ($cari) {
+                        $sub->where('laporan.judul', 'like', '%'.$cari.'%')
+                            ->orWhere('laporan.alamat_lokasi', 'like', '%'.$cari.'%');
+                    });
+                }
+            })
+            ->orderByRaw('CASE WHEN laporan.id_status = ? THEN 1 ELSE 0 END', [StatusLaporan::SELESAI])
+            ->orderByRaw("CASE prioritas.nama_prioritas WHEN 'Tinggi' THEN 1 WHEN 'Sedang' THEN 2 WHEN 'Rendah' THEN 3 ELSE 4 END")
+            ->orderByDesc('laporan.updated_at')
+            ->orderByDesc('laporan.id_laporan')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('petugas.tugas.index', [
+            'daftarTugas' => $daftarTugas,
+            'daftarStatus' => $daftarStatus,
+            'ringkasan' => $ringkasan,
+            'filter' => [
+                'cari' => $cari,
+                'status' => $statusDipilih,
+            ],
+        ]);
+    }
+
     public function show(Request $request, Laporan $laporan)
     {
         $this->pastikanMilikPetugas($request, $laporan);

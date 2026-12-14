@@ -123,6 +123,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // === PBI-09: Pembaruan Progres & Hasil Penanganan (Lutfi) ===
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('tugas', [TugasController::class, 'index'])->name('tugas.index');
     Route::get('tugas/{laporan}', [TugasController::class, 'show'])->name('tugas.show');
     Route::post('tugas/{laporan}/progres', [TugasController::class, 'simpanProgres'])->name('tugas.progres');
     Route::post('tugas/{laporan}/selesai', [TugasController::class, 'selesaikan'])->name('tugas.selesai');
