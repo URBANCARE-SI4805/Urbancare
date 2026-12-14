@@ -87,13 +87,5 @@ class User extends Authenticatable
         return $this->hasMany(JadwalPenanganan::class, 'id_petugas', 'id_user');
     }
 
-    public function notifikasi(): HasMany
-    {
-        return $this->hasMany(Notifikasi::class, 'id_user', 'id_user');
-    }
-
-    public function notifikasiBelumDibaca(): HasMany
-    {
-        return $this->notifikasi()->where('is_dibaca', false);
     }
 }

@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasiController;
 use App\Http\Controllers\Admin\PenugasanController;
+use App\Http\Controllers\Admin\PercakapanBantuanController as AdminPercakapanBantuanController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\ProgramPemeliharaanController;
 use App\Http\Controllers\Admin\RiwayatLaporanController as AdminRiwayatLaporanController;
@@ -16,14 +18,15 @@ use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;
 use App\Http\Controllers\Petugas\TugasController;
 use App\Http\Controllers\Warga\AspirasiSaranController as WargaAspirasiSaranController;
 use App\Http\Controllers\Warga\BerandaController;
+use App\Http\Controllers\Warga\LacakLaporanController;
 use App\Http\Controllers\Warga\LaporanController;
+use App\Http\Controllers\Warga\PercakapanBantuanController as WargaPercakapanBantuanController;
 use App\Http\Controllers\Warga\UlasanPenangananController as WargaUlasanPenangananController;
 use Illuminate\Support\Facades\Route;
 
@@ -124,6 +127,8 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')
 // === Akhir PBI-09 ===
 
 // === PBI-12: Pelacakan Laporan Warga (Rafli) ===
+Route::get('/lacak', [LacakLaporanController::class, 'index'])->name('warga.lacak');
+
 Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
     Route::get('laporan/{laporan}', [LaporanController::class, 'show'])
         ->whereNumber('laporan')
@@ -216,3 +221,46 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('riwayat.show');
 });
 // === Akhir PBI-14 ===
+
+// === PBI-15 (SCRUM-20) - Siti ===
+Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
+Route::get('/edukasi/{edukasi:slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
+
+Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function () {
+    Route::get('percakapan', [WargaPercakapanBantuanController::class, 'index'])->name('percakapan.index');
+    Route::get('percakapan/buat', [WargaPercakapanBantuanController::class, 'create'])->name('percakapan.create');
+    Route::post('percakapan', [WargaPercakapanBantuanController::class, 'store'])->name('percakapan.store');
+    Route::get('percakapan/{percakapan}', [WargaPercakapanBantuanController::class, 'show'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.show');
+    Route::post('percakapan/{percakapan}/balas', [WargaPercakapanBantuanController::class, 'balas'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.balas');
+    Route::patch('percakapan/{percakapan}/status', [WargaPercakapanBantuanController::class, 'ubahStatus'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.status');
+    Route::delete('percakapan/{percakapan}', [WargaPercakapanBantuanController::class, 'destroy'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.destroy');
+});
+
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('edukasi', AdminKontenEdukasiController::class)
+        ->parameters(['edukasi' => 'edukasi'])
+        ->whereNumber('edukasi');
+
+    Route::get('percakapan', [AdminPercakapanBantuanController::class, 'index'])->name('percakapan.index');
+    Route::get('percakapan/{percakapan}', [AdminPercakapanBantuanController::class, 'show'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.show');
+    Route::post('percakapan/{percakapan}/balas', [AdminPercakapanBantuanController::class, 'balas'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.balas');
+    Route::patch('percakapan/{percakapan}/status', [AdminPercakapanBantuanController::class, 'ubahStatus'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.status');
+    Route::delete('percakapan/{percakapan}', [AdminPercakapanBantuanController::class, 'destroy'])
+        ->whereNumber('percakapan')
+        ->name('percakapan.destroy');
+});
+// === Akhir PBI-15 ===
