@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\TransisiStatusTidakValid;
 use App\Models\Laporan;
+use App\Models\Notifikasi;
 use App\Models\RiwayatLaporan;
 use App\Models\StatusLaporan;
 use App\Models\User;
@@ -185,8 +186,114 @@ class StatusLaporanService
         ]);
     }
 
+    public function kirimNotifikasiLaporanBaru(Laporan $laporan): void
+    {
+        $pelapor = $laporan->relationLoaded('pelapor')
+            ? $laporan->pelapor
+            : User::find($laporan->id_pelapor);
+        $namaPelapor = $pelapor?->name ?? 'Warga';
+        $tiket = $laporan->nomor_tiket;
+        $url = '/admin/verifikasi/'.$laporan->id_laporan;
+
+        $daftarIdAdmin = User::query()
+            ->where('role', User::ROLE_ADMIN)
+            ->pluck('id_user');
+
+        foreach ($daftarIdAdmin as $idAdmin) {
+            Notifikasi::create([
+                'id_user' => $idAdmin,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Laporan Baru Masuk ({$tiket})",
+                'pesan' => "{$namaPelapor} mengirim laporan \"{$laporan->judul}\" yang menunggu verifikasi admin.",
+                'tipe' => Notifikasi::TIPE_LAPORAN_BARU,
+                'url_tujuan' => $url,
+            ]);
+        }
+    }
+
     protected function kirimNotifikasi(Laporan $laporan, int $idStatus): void
     {
-        // Diisi oleh Farhan (PBI-13, Sprint 3): kirim notifikasi ke warga/petugas.
+        $tiket = $laporan->nomor_tiket;
+        $urlWarga = '/warga/laporan/'.$laporan->id_laporan;
+
+        if ($idStatus === StatusLaporan::DIVERIFIKASI) {
+            Notifikasi::create([
+                'id_user' => $laporan->id_pelapor,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Laporan {$tiket} Telah Diverifikasi",
+                'pesan' => "Laporan \"{$laporan->judul}\" telah diverifikasi oleh admin dan segera ditindaklanjuti.",
+                'tipe' => Notifikasi::TIPE_STATUS_LAPORAN,
+                'url_tujuan' => $urlWarga,
+            ]);
+
+            return;
+        }
+
+        if ($idStatus === StatusLaporan::DITOLAK) {
+            $alasan = trim((string) $laporan->alasan_penolakan);
+            $keteranganAlasan = $alasan !== '' ? " Alasan: {$alasan}" : '';
+
+            Notifikasi::create([
+                'id_user' => $laporan->id_pelapor,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Laporan {$tiket} Ditolak",
+                'pesan' => "Laporan \"{$laporan->judul}\" tidak dapat diproses.{$keteranganAlasan}",
+                'tipe' => Notifikasi::TIPE_LAPORAN_DITOLAK,
+                'url_tujuan' => $urlWarga,
+            ]);
+
+            return;
+        }
+
+        if ($idStatus === StatusLaporan::DITUGASKAN) {
+            $petugas = $laporan->id_petugas ? User::find($laporan->id_petugas) : null;
+            $namaPetugas = $petugas?->name ?? 'Petugas Lapangan';
+
+            if ($petugas !== null) {
+                Notifikasi::create([
+                    'id_user' => $petugas->id_user,
+                    'id_laporan' => $laporan->id_laporan,
+                    'judul' => "Penugasan Laporan Baru ({$tiket})",
+                    'pesan' => "Anda ditugaskan menangani laporan \"{$laporan->judul}\" di {$laporan->alamat_lokasi}.",
+                    'tipe' => Notifikasi::TIPE_PENUGASAN,
+                    'url_tujuan' => '/petugas/tugas/'.$laporan->id_laporan,
+                ]);
+            }
+
+            Notifikasi::create([
+                'id_user' => $laporan->id_pelapor,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Petugas Ditugaskan pada Laporan {$tiket}",
+                'pesan' => "Laporan \"{$laporan->judul}\" telah ditugaskan kepada petugas {$namaPetugas}.",
+                'tipe' => Notifikasi::TIPE_STATUS_LAPORAN,
+                'url_tujuan' => $urlWarga,
+            ]);
+
+            return;
+        }
+
+        if ($idStatus === StatusLaporan::DIPROSES) {
+            Notifikasi::create([
+                'id_user' => $laporan->id_pelapor,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Laporan {$tiket} Sedang Diproses",
+                'pesan' => "Petugas sedang melakukan penanganan di lapangan untuk laporan \"{$laporan->judul}\".",
+                'tipe' => Notifikasi::TIPE_STATUS_LAPORAN,
+                'url_tujuan' => $urlWarga,
+            ]);
+
+            return;
+        }
+
+        if ($idStatus === StatusLaporan::SELESAI) {
+            Notifikasi::create([
+                'id_user' => $laporan->id_pelapor,
+                'id_laporan' => $laporan->id_laporan,
+                'judul' => "Penanganan Laporan {$tiket} Selesai",
+                'pesan' => "Penanganan laporan \"{$laporan->judul}\" telah selesai. Silakan lihat bukti penanganan dan berikan ulasan.",
+                'tipe' => Notifikasi::TIPE_LAPORAN_SELESAI,
+                'url_tujuan' => $urlWarga,
+            ]);
+        }
     }
 }

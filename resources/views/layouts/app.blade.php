@@ -13,6 +13,20 @@
         <span class="text-lg font-bold tracking-tight">UrbanCare</span>
 
         <div class="flex items-center gap-4 text-sm">
+            @if ($pengguna && \Illuminate\Support\Facades\Route::has('notifikasi.index'))
+                @php($belumDibacaHeader = $pengguna->notifikasiBelumDibaca()->count())
+                <a href="{{ route('notifikasi.index') }}"
+                   aria-label="Notifikasi"
+                   class="relative inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-white hover:bg-white/25">
+                    <span>Notifikasi</span>
+                    @if ($belumDibacaHeader > 0)
+                        <span class="rounded-full bg-red-500 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                            {{ $belumDibacaHeader > 99 ? '99+' : $belumDibacaHeader }}
+                        </span>
+                    @endif
+                </a>
+            @endif
+
             <span>{{ $pengguna?->name }} <span class="ml-1 rounded bg-white/20 px-2 py-0.5 text-xs capitalize">{{ $pengguna?->role }}</span></span>
 
             @if (\Illuminate\Support\Facades\Route::has('logout'))
