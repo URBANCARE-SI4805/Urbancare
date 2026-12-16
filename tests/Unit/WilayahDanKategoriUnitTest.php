@@ -2,7 +2,10 @@
 
 namespace Tests\Unit;
 
+use App\Models\FasilitasKota;
 use App\Models\KategoriMasalah;
+use App\Models\Laporan;
+use App\Models\UnitPenanganan;
 use App\Models\Wilayah;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -60,5 +63,33 @@ class WilayahDanKategoriUnitTest extends TestCase
         $this->assertSame('kategori_masalah', $kategori->getTable());
         $this->assertSame('Drainase Tersumbat', $kategori->nama_kategori);
         $this->assertSame('Permasalahan saluran air dan gorong-gorong meluap.', $kategori->deskripsi);
+    }
+
+    public function test_relasi_kategori_menghitung_laporan_dan_unit_penanganan_miliknya_saja(): void
+    {
+        $kategori = KategoriMasalah::factory()->create();
+        $kategoriLain = KategoriMasalah::factory()->create();
+        Laporan::factory()->count(2)->create(['id_kategori' => $kategori->id_kategori]);
+        Laporan::factory()->create(['id_kategori' => $kategoriLain->id_kategori]);
+        UnitPenanganan::factory()->create(['id_kategori' => $kategori->id_kategori]);
+
+        $this->assertSame(2, $kategori->laporan()->count());
+        $this->assertSame(1, $kategori->unitPenanganan()->count());
+        $this->assertSame(1, $kategoriLain->laporan()->count());
+        $this->assertSame(0, $kategoriLain->unitPenanganan()->count());
+    }
+
+    public function test_relasi_wilayah_menghitung_laporan_dan_fasilitas_kota_miliknya_saja(): void
+    {
+        $kelurahan = Wilayah::factory()->kelurahan()->create();
+        $kelurahanLain = Wilayah::factory()->kelurahan()->create();
+        Laporan::factory()->create(['id_wilayah' => $kelurahan->id_wilayah]);
+        FasilitasKota::factory()->count(3)->create(['id_wilayah' => $kelurahan->id_wilayah]);
+        FasilitasKota::factory()->create(['id_wilayah' => $kelurahanLain->id_wilayah]);
+
+        $this->assertSame(1, $kelurahan->laporan()->count());
+        $this->assertSame(3, $kelurahan->fasilitasKota()->count());
+        $this->assertSame(0, $kelurahanLain->laporan()->count());
+        $this->assertSame(1, $kelurahanLain->fasilitasKota()->count());
     }
 }
