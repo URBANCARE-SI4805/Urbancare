@@ -3,6 +3,7 @@
 namespace Tests\Browser;
 
 use App\Models\KategoriMasalah;
+use App\Models\Laporan;
 use App\Models\Wilayah;
 use Laravel\Dusk\Browser;
 use Tests\Browser\Concerns\DataUjiBrowser;
@@ -166,6 +167,66 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
         });
 
         $this->assertNotNull($kecamatan->fresh());
+    }
+
+    public function test_kategori_yang_masih_dipakai_laporan_tidak_bisa_dihapus(): void
+    {
+        $admin = $this->buatUser('admin');
+        $warga = $this->buatUser('warga');
+        $master = $this->buatDataMaster();
+        $kategori = $master['kategori'];
+
+        Laporan::factory()->menungguVerifikasi()->create([
+            'id_pelapor' => $warga->id_user,
+            'id_kategori' => $kategori->id_kategori,
+            'id_wilayah' => $master['kelurahan']->id_wilayah,
+            'judul' => $this->penanda.' Got mampet',
+        ]);
+
+        $this->browse(function (Browser $browser) use ($admin, $kategori) {
+            $this->masukSebagai($browser, $admin, '/admin/dashboard')
+                ->visit('/admin/kategori?cari='.urlencode($kategori->nama_kategori))
+                ->assertSee($kategori->nama_kategori)
+                ->within('form[action$="/admin/kategori/'.$kategori->id_kategori.'"]', function (Browser $form) {
+                    $form->press('Hapus');
+                })
+                ->acceptDialog()
+                ->waitForText('Kategori tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 1 unit penanganan.')
+                ->assertPathIs('/admin/kategori')
+                ->assertDontSee('Kategori berhasil dihapus.');
+        });
+
+        $this->assertNotNull($kategori->fresh());
+    }
+
+    public function test_kelurahan_yang_masih_dipakai_laporan_tidak_bisa_dihapus(): void
+    {
+        $admin = $this->buatUser('admin');
+        $warga = $this->buatUser('warga');
+        $master = $this->buatDataMaster();
+        $kelurahan = $master['kelurahan'];
+
+        Laporan::factory()->menungguVerifikasi()->create([
+            'id_pelapor' => $warga->id_user,
+            'id_kategori' => $master['kategori']->id_kategori,
+            'id_wilayah' => $kelurahan->id_wilayah,
+            'judul' => $this->penanda.' Lampu taman mati',
+        ]);
+
+        $this->browse(function (Browser $browser) use ($admin, $master, $kelurahan) {
+            $this->masukSebagai($browser, $admin, '/admin/dashboard')
+                ->visit('/admin/wilayah?cari='.urlencode($master['kecamatan']->nama_wilayah))
+                ->assertSee($kelurahan->nama_wilayah)
+                ->within('form[action$="/admin/wilayah/'.$kelurahan->id_wilayah.'"]', function (Browser $form) {
+                    $form->press('Hapus');
+                })
+                ->acceptDialog()
+                ->waitForText('Wilayah tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 0 fasilitas kota.')
+                ->assertPathIs('/admin/wilayah')
+                ->assertDontSee('Wilayah berhasil dihapus.');
+        });
+
+        $this->assertNotNull($kelurahan->fresh());
     }
 
     public function test_halaman_kategori_dan_wilayah_tidak_bisa_diakses_warga(): void
