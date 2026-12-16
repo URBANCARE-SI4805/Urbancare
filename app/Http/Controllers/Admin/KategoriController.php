@@ -50,13 +50,8 @@ class KategoriController extends Controller
 
     public function destroy(KategoriMasalah $kategori)
     {
-        // TODO: hitung pemakaian kategori sebelum menghapus.
-        //  - laporan: tunggu model Laporan (PBI-04, Fie) ada di main.
-        //  - unit_penanganan: tunggu kolom id_kategori (PBI-05, Farhan) ada di tabelnya.
-        // Jika salah satu > 0, kembalikan ->with('gagal', "Kategori tidak dapat dihapus karena
-        // masih digunakan oleh {$jumlahLaporan} laporan dan {$jumlahUnit} unit penanganan.")
-        $jumlahLaporan = 0;
-        $jumlahUnit = 0;
+        $jumlahLaporan = $kategori->laporan()->count();
+        $jumlahUnit = $kategori->unitPenanganan()->count();
 
         if ($jumlahLaporan > 0 || $jumlahUnit > 0) {
             return redirect()->route('admin.kategori.index')->with('gagal',

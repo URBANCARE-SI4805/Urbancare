@@ -79,11 +79,13 @@ class WilayahController extends Controller
                 ->with('gagal', "Hapus atau pindahkan dulu {$jumlahKelurahan} kelurahan di kecamatan ini.");
         }
 
-        // TODO: tolak penghapusan jika wilayah masih dipakai.
-        //  - laporan.id_wilayah: tunggu model Laporan (PBI-04, Fie) ada di main.
-        //  - fasilitas_kota.id_wilayah: tunggu model FasilitasKota (PBI-03, Lutfi) ada di main.
-        // Pesan yang disarankan: "Wilayah tidak dapat dihapus karena masih digunakan oleh X laporan
-        // dan Y fasilitas kota."
+        $jumlahLaporan = $wilayah->laporan()->count();
+        $jumlahFasilitas = $wilayah->fasilitasKota()->count();
+
+        if ($jumlahLaporan > 0 || $jumlahFasilitas > 0) {
+            return redirect()->route('admin.wilayah.index')->with('gagal',
+                "Wilayah tidak dapat dihapus karena masih digunakan oleh {$jumlahLaporan} laporan dan {$jumlahFasilitas} fasilitas kota.");
+        }
 
         $wilayah->delete();
 
