@@ -31,6 +31,16 @@ class Wilayah extends Model
         return $this->hasMany(Wilayah::class, 'id_induk', 'id_wilayah');
     }
 
+    public function laporan(): HasMany
+    {
+        return $this->hasMany(Laporan::class, 'id_wilayah', 'id_wilayah');
+    }
+
+    public function fasilitasKota(): HasMany
+    {
+        return $this->hasMany(FasilitasKota::class, 'id_wilayah', 'id_wilayah');
+    }
+
     public function scopeKecamatan(Builder $query): Builder
     {
         return $query->where('tingkat', self::TINGKAT_KECAMATAN);
