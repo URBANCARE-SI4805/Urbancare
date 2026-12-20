@@ -18,21 +18,7 @@ class InventarisMaterialController extends Controller
         $hanyaMenipis = $request->boolean('menipis');
 
         $daftarMaterial = InventarisMaterial::query()
-            ->when($cari !== '', function ($query) use ($cari) {
-                $kataKunci = '%'.$cari.'%';
-                $query->where(function ($subQuery) use ($kataKunci) {
-                    $subQuery->where('nama_material', 'like', $kataKunci)
-                        ->orWhere('satuan', 'like', $kataKunci);
-                });
-            })
-            ->when($statusStok !== '', function ($query) use ($statusStok) {
-                match ($statusStok) {
-                    'tersedia' => $query->where('stok', '>', InventarisMaterial::BATAS_STOK_MENIPIS),
-                    'menipis' => $query->whereBetween('stok', [1, InventarisMaterial::BATAS_STOK_MENIPIS]),
-                    'habis' => $query->where('stok', 0),
-                };
-            })
-            ->when($statusStok === '' && $hanyaMenipis, fn ($query) => $query->where('stok', '<=', InventarisMaterial::BATAS_STOK_MENIPIS))
+            ->filter($cari, $statusStok, $hanyaMenipis)
             ->orderBy('nama_material')
             ->paginate(10)
             ->withQueryString();

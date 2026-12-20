@@ -22,27 +22,14 @@ class JadwalPenangananController extends Controller
         $status = in_array($statusInput, JadwalPenanganan::DAFTAR_STATUS, true) ? $statusInput : '';
         $tanggal = trim((string) $request->query('tanggal', ''));
 
-        $idTiket = null;
-        if ($cari !== '' && preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok)) {
-            $idTiket = (int) $cocok[1];
-        }
-
         $daftarJadwal = JadwalPenanganan::query()
             ->with(['laporan.wilayah', 'laporan.prioritas', 'laporan.status', 'petugas'])
             ->where('id_petugas', $idPetugas)
-            ->when($cari !== '', function ($query) use ($cari, $idTiket) {
-                $kataKunci = '%'.$cari.'%';
-                $query->where(function ($subQuery) use ($kataKunci, $idTiket) {
-                    $subQuery->where('rencana_tindakan', 'like', $kataKunci)
-                        ->orWhereHas('laporan', function ($laporanQuery) use ($kataKunci, $idTiket) {
-                            $laporanQuery->where('judul', 'like', $kataKunci)
-                                ->orWhere('alamat_lokasi', 'like', $kataKunci)
-                                ->when($idTiket !== null && $idTiket > 0, fn ($q) => $q->orWhere('id_laporan', $idTiket));
-                        });
-                });
-            })
-            ->when($status !== '', fn ($query) => $query->where('status', $status))
-            ->when($tanggal !== '', fn ($query) => $query->whereDate('tanggal_kunjungan', $tanggal))
+            ->filter([
+                'cari' => $cari,
+                'status' => $status,
+                'tanggal' => $tanggal,
+            ])
             ->orderByDesc('tanggal_kunjungan')
             ->orderByDesc('id_jadwal')
             ->paginate(10)

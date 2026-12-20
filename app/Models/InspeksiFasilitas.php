@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,5 +61,27 @@ class InspeksiFasilitas extends Model
             self::KONDISI_RUSAK_BERAT => 'bg-red-100 text-red-700',
             default => 'bg-gray-100 text-gray-700',
         };
+    }
+
+    public function scopeFilter(Builder $query, array $filter): Builder
+    {
+        $cari = $filter['cari'] ?? '';
+        $kondisi = $filter['kondisi'] ?? '';
+        $idFasilitas = $filter['fasilitas'] ?? '';
+
+        return $query
+            ->when($cari !== '', function (Builder $builder) use ($cari) {
+                $kataKunci = '%'.$cari.'%';
+                $builder->where(function (Builder $subQuery) use ($kataKunci) {
+                    $subQuery->where('catatan', 'like', $kataKunci)
+                        ->orWhereHas('fasilitas', function (Builder $fasilitasQuery) use ($kataKunci) {
+                            $fasilitasQuery->where('nama_fasilitas', 'like', $kataKunci)
+                                ->orWhere('jenis', 'like', $kataKunci)
+                                ->orWhere('alamat', 'like', $kataKunci);
+                        });
+                });
+            })
+            ->when($kondisi !== '', fn (Builder $builder) => $builder->where('kondisi', $kondisi))
+            ->when($idFasilitas !== '', fn (Builder $builder) => $builder->where('id_fasilitas', $idFasilitas));
     }
 }
