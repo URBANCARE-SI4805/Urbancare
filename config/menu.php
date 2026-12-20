@@ -21,6 +21,7 @@ return [
         ['label' => 'Inventaris Material', 'route' => 'admin.inventaris.index'],
         ['label' => 'Program Pemeliharaan', 'route' => 'admin.program.index'],
         ['label' => 'Konten Edukasi', 'route' => 'admin.edukasi.index'],
+        ['label' => 'Ulasan Penanganan', 'route' => 'admin.ulasan.index'],
         ['label' => 'Aspirasi Warga', 'route' => 'admin.aspirasi.index'],
         ['label' => 'Chat Bantuan', 'route' => 'admin.percakapan.index'],
         ['label' => 'Riwayat Aktivitas', 'route' => 'admin.riwayat.index'],
