@@ -22,19 +22,11 @@ class InspeksiFasilitasController extends Controller
 
         $daftarInspeksi = InspeksiFasilitas::query()
             ->with(['fasilitas.wilayah', 'petugas'])
-            ->when($cari !== '', function ($query) use ($cari) {
-                $kataKunci = '%'.$cari.'%';
-                $query->where(function ($subQuery) use ($kataKunci) {
-                    $subQuery->where('catatan', 'like', $kataKunci)
-                        ->orWhereHas('fasilitas', function ($fasilitasQuery) use ($kataKunci) {
-                            $fasilitasQuery->where('nama_fasilitas', 'like', $kataKunci)
-                                ->orWhere('jenis', 'like', $kataKunci)
-                                ->orWhere('alamat', 'like', $kataKunci);
-                        });
-                });
-            })
-            ->when($kondisi !== '', fn ($query) => $query->where('kondisi', $kondisi))
-            ->when($idFasilitas !== '', fn ($query) => $query->where('id_fasilitas', $idFasilitas))
+            ->filter([
+                'cari' => $cari,
+                'kondisi' => $kondisi,
+                'fasilitas' => $idFasilitas,
+            ])
             ->orderByDesc('tanggal_inspeksi')
             ->orderByDesc('id_inspeksi')
             ->paginate(10)
