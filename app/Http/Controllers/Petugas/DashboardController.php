@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Petugas;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalPenanganan;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
 use Illuminate\Http\Request;
@@ -27,19 +28,28 @@ class DashboardController extends Controller
 
         $kartuStatus = [
             [
+                'id_status' => StatusLaporan::DITUGASKAN,
                 'label' => 'Ditugaskan',
+                'keterangan' => 'Belum ada progres, segera tindak lanjuti',
                 'jumlah' => (int) ($jumlahPerStatus[StatusLaporan::DITUGASKAN] ?? 0),
-                'warna' => StatusLaporan::warna(StatusLaporan::DITUGASKAN),
+                'warna_angka' => 'text-purple-700',
+                'warna_garis' => 'border-t-purple-500',
             ],
             [
+                'id_status' => StatusLaporan::DIPROSES,
                 'label' => 'Diproses',
+                'keterangan' => 'Sedang ditangani, siap diselesaikan',
                 'jumlah' => (int) ($jumlahPerStatus[StatusLaporan::DIPROSES] ?? 0),
-                'warna' => StatusLaporan::warna(StatusLaporan::DIPROSES),
+                'warna_angka' => 'text-amber-700',
+                'warna_garis' => 'border-t-amber-500',
             ],
             [
+                'id_status' => StatusLaporan::SELESAI,
                 'label' => 'Selesai',
+                'keterangan' => 'Penanganan tuntas, menunggu ulasan warga',
                 'jumlah' => (int) ($jumlahPerStatus[StatusLaporan::SELESAI] ?? 0),
-                'warna' => StatusLaporan::warna(StatusLaporan::SELESAI),
+                'warna_angka' => 'text-green-700',
+                'warna_garis' => 'border-t-green-500',
             ],
         ];
 
@@ -58,49 +68,40 @@ class DashboardController extends Controller
             ->limit(10)
             ->get();
 
+        $baruSelesai = Laporan::query()
+            ->with(['wilayah', 'ulasan'])
+            ->where('id_petugas', $idPetugas)
+            ->where('id_status', StatusLaporan::SELESAI)
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id_laporan')
+            ->limit(5)
+            ->get();
+
         $jadwalTersedia = $this->jadwalPenangananTersedia();
         $jadwalTerdekat = collect();
-        $laporanJadwal = collect();
 
         if ($jadwalTersedia) {
-            $kelasJadwal = 'App\\Models\\JadwalPenanganan';
-
-            $jadwalTerdekat = $kelasJadwal::query()
+            $jadwalTerdekat = JadwalPenanganan::query()
+                ->with('laporan')
                 ->where('id_petugas', $idPetugas)
+                ->where('status', '!=', JadwalPenanganan::STATUS_SELESAI)
                 ->whereDate('tanggal_kunjungan', '>=', now()->toDateString())
                 ->orderBy('tanggal_kunjungan')
                 ->limit(5)
                 ->get();
-
-            $idLaporanJadwal = $jadwalTerdekat->pluck('id_laporan')->filter()->unique()->values();
-            if ($idLaporanJadwal->isNotEmpty()) {
-                $laporanJadwal = Laporan::query()
-                    ->whereIn('id_laporan', $idLaporanJadwal)
-                    ->get()
-                    ->keyBy('id_laporan');
-            }
         }
 
         return view('petugas.dashboard', [
             'kartuStatus' => $kartuStatus,
             'tugasAktif' => $tugasAktif,
+            'baruSelesai' => $baruSelesai,
             'jadwalTersedia' => $jadwalTersedia,
             'jadwalTerdekat' => $jadwalTerdekat,
-            'laporanJadwal' => $laporanJadwal,
         ]);
     }
 
     private function jadwalPenangananTersedia(): bool
     {
-        $kelasJadwal = 'App\\Models\\JadwalPenanganan';
-
-        return class_exists($kelasJadwal)
-            && Schema::hasTable('jadwal_penanganan')
-            && Schema::hasColumns('jadwal_penanganan', [
-                'id_laporan',
-                'id_petugas',
-                'tanggal_kunjungan',
-                'estimasi_selesai',
-            ]);
+        return Schema::hasTable('jadwal_penanganan');
     }
 }

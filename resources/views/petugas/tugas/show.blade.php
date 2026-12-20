@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mb-4">
-        <a href="{{ route('petugas.dashboard') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Dashboard</a>
+        <a href="{{ route('petugas.tugas.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Tugas Saya</a>
         <h1 class="mt-1 text-2xl font-bold text-gray-900">Detail Tugas Penanganan</h1>
     </div>
 
@@ -160,8 +160,8 @@
         {{-- Kolom kanan: form pembaruan progres & penyelesaian --}}
         <div class="space-y-4">
             @if ($bisaPerbaruiProgres)
-                <form method="POST" action="{{ route('petugas.tugas.progres', $laporan) }}" enctype="multipart/form-data"
-                      class="space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+                <form id="perbarui-progres" method="POST" action="{{ route('petugas.tugas.progres', $laporan) }}" enctype="multipart/form-data"
+                      class="scroll-mt-20 space-y-4 rounded-lg border border-gray-200 bg-white p-5">
                     @csrf
                     <input type="hidden" name="_form_aksi" value="progres">
 
@@ -206,13 +206,18 @@
             @endif
 
             @if ($bisaSelesaikan)
-                <form method="POST" action="{{ route('petugas.tugas.selesai', $laporan) }}" enctype="multipart/form-data"
-                      onsubmit="return confirm('Yakin menandai penanganan laporan ini selesai?')"
-                      class="space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+                <form id="selesaikan" method="POST" action="{{ route('petugas.tugas.selesai', $laporan) }}" enctype="multipart/form-data"
+                      onsubmit="return confirm('Yakin menandai penanganan laporan ini selesai? Status laporan akan berubah menjadi Selesai dan warga dapat memberikan ulasan.')"
+                      class="scroll-mt-20 space-y-4 rounded-lg border border-green-200 bg-white p-5">
                     @csrf
                     <input type="hidden" name="_form_aksi" value="selesai">
 
-                    <h2 class="text-lg font-semibold text-gray-900">Selesaikan Penanganan</h2>
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">Selesaikan Penanganan</h2>
+                        <p class="mt-1 text-xs text-gray-600">
+                            Status laporan akan berubah menjadi <strong>Selesai</strong>, pelapor mendapat notifikasi dan dapat memberikan ulasan atas penanganan ini.
+                        </p>
+                    </div>
 
                     <div>
                         <label for="selesai_catatan" class="mb-1 block text-sm font-medium text-gray-700">Catatan Penyelesaian</label>
@@ -252,9 +257,34 @@
                 </form>
             @endif
 
+            @if ((int) $laporan->id_status === \App\Models\StatusLaporan::DITUGASKAN)
+                <div class="rounded-lg border border-gray-200 bg-gray-50 p-5 text-sm text-gray-700">
+                    <div class="font-semibold text-gray-900">Penyelesaian Tugas</div>
+                    <p class="mt-1">Form penyelesaian akan muncul setelah Anda mengirim progres pertama dan status laporan menjadi <strong>Diproses</strong>.</p>
+                </div>
+            @endif
+
             @if (! $bisaPerbaruiProgres && ! $bisaSelesaikan)
                 <div class="rounded-lg border border-blue-200 bg-blue-50 p-5 text-sm text-blue-900">
                     Laporan ini berstatus <strong>{{ $laporan->status?->nama_status }}</strong> sehingga progres dan penyelesaian tidak dapat diubah lagi.
+                </div>
+            @endif
+
+            @if ((int) $laporan->id_status === \App\Models\StatusLaporan::SELESAI)
+                <div class="rounded-lg border border-gray-200 bg-white p-5 text-sm">
+                    <h2 class="text-base font-semibold text-gray-900">Ulasan Warga</h2>
+                    @if ($laporan->ulasan)
+                        <div class="mt-2 flex items-center gap-2">
+                            <span class="text-lg text-amber-500" aria-label="Rating {{ $laporan->ulasan->rating }} dari 5">{{ str_repeat('★', $laporan->ulasan->rating) }}<span class="text-gray-300">{{ str_repeat('★', 5 - $laporan->ulasan->rating) }}</span></span>
+                            <span class="font-medium text-gray-700">{{ \App\Models\UlasanPenanganan::labelRating($laporan->ulasan->rating) }}</span>
+                        </div>
+                        @if ($laporan->ulasan->komentar)
+                            <p class="mt-2 whitespace-pre-line text-gray-800">{{ $laporan->ulasan->komentar }}</p>
+                        @endif
+                        <p class="mt-2 text-xs text-gray-500">Diberikan {{ $laporan->ulasan->created_at?->format('d M Y H:i') ?? '-' }}</p>
+                    @else
+                        <p class="mt-1 text-gray-500">Warga belum memberikan ulasan untuk penanganan ini.</p>
+                    @endif
                 </div>
             @endif
         </div>

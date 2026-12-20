@@ -87,9 +87,9 @@ class DashboardPetugasTest extends TestCase
             'judul' => 'Tugas Milik Petugas B',
         ]);
 
-        $this->actingAs($petugasA)
-            ->get(route('petugas.dashboard'))
-            ->assertOk()
+        $response = $this->actingAs($petugasA)->get(route('petugas.dashboard'));
+
+        $response->assertOk()
             ->assertSee('Terakhir diperbarui')
             ->assertSeeInOrder([
                 'Tugas Tinggi Lama',
@@ -97,8 +97,12 @@ class DashboardPetugasTest extends TestCase
                 'Tugas Sedang',
                 'Tugas Rendah Lama',
             ])
-            ->assertDontSee('Tugas Sudah Selesai')
             ->assertDontSee('Tugas Milik Petugas B');
+
+        // Laporan Selesai tidak masuk tabel Tugas Aktif (hanya di bagian Baru Diselesaikan)
+        $judulTugasAktif = collect($response->viewData('tugasAktif'))->pluck('judul');
+        $this->assertNotContains('Tugas Sudah Selesai', $judulTugasAktif);
+        $this->assertContains('Tugas Sudah Selesai', collect($response->viewData('baruSelesai'))->pluck('judul'));
     }
 
     public function test_daftar_tugas_aktif_dibatasi_maksimal_sepuluh_baris(): void

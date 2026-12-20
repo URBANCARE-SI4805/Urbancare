@@ -210,6 +210,34 @@
 
         {{-- Kolom kanan: informasi penanganan --}}
         <aside class="space-y-4">
+            @if ($statusSekarang === \App\Models\StatusLaporan::SELESAI)
+                @if ($laporan->ulasan)
+                    <div class="rounded-lg border border-gray-200 bg-white p-5 text-sm">
+                        <h2 class="text-base font-semibold text-gray-900">Ulasan Anda</h2>
+                        <div class="mt-2 flex items-center gap-2">
+                            <span class="text-lg text-amber-500" aria-label="Rating {{ $laporan->ulasan->rating }} dari 5">{{ str_repeat('★', $laporan->ulasan->rating) }}<span class="text-gray-300">{{ str_repeat('★', 5 - $laporan->ulasan->rating) }}</span></span>
+                            <span class="font-medium text-gray-700">{{ \App\Models\UlasanPenanganan::labelRating($laporan->ulasan->rating) }}</span>
+                        </div>
+                        @if ($laporan->ulasan->komentar)
+                            <p class="mt-2 whitespace-pre-line text-gray-800">{{ $laporan->ulasan->komentar }}</p>
+                        @endif
+                        @if (\Illuminate\Support\Facades\Route::has('warga.ulasan.edit'))
+                            <a href="{{ route('warga.ulasan.edit', $laporan->ulasan) }}"
+                               class="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">Ubah Ulasan</a>
+                        @endif
+                    </div>
+                @elseif (\Illuminate\Support\Facades\Route::has('warga.ulasan.create'))
+                    <div class="rounded-lg border border-green-200 bg-green-50 p-5 text-sm text-green-900">
+                        <h2 class="text-base font-semibold">Penanganan Selesai</h2>
+                        <p class="mt-1">Bagaimana hasil penanganan laporan ini? Berikan ulasan agar layanan kota semakin baik.</p>
+                        <a href="{{ route('warga.ulasan.create', $laporan) }}"
+                           class="mt-3 inline-block rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">
+                            Beri Ulasan
+                        </a>
+                    </div>
+                @endif
+            @endif
+
             <div class="rounded-lg border border-gray-200 bg-white p-5 text-sm">
                 <h2 class="text-base font-semibold text-gray-900">Informasi Penanganan</h2>
                 <dl class="mt-3 space-y-3">

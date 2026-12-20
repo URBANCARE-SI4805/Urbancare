@@ -92,6 +92,9 @@
                                     @if (\Illuminate\Support\Facades\Route::has('warga.laporan.show'))
                                         <a href="{{ route('warga.laporan.show', $laporan) }}" class="font-medium text-brand-700 hover:underline">Detail</a>
                                     @endif
+                                    @if ((int) $laporan->id_status === \App\Models\StatusLaporan::SELESAI && ! $laporan->ulasan && \Illuminate\Support\Facades\Route::has('warga.ulasan.create'))
+                                        <a href="{{ route('warga.ulasan.create', $laporan) }}" class="whitespace-nowrap font-medium text-green-700 hover:underline">Beri Ulasan</a>
+                                    @endif
                                     @if ($laporan->bisaDiubahWarga())
                                         @if (\Illuminate\Support\Facades\Route::has('warga.laporan.edit'))
                                             <a href="{{ route('warga.laporan.edit', $laporan) }}" class="text-gray-700 hover:underline">Ubah</a>
