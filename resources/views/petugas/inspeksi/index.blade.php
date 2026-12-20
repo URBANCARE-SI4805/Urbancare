@@ -86,6 +86,10 @@
                             <div class="mt-0.5 text-xs text-gray-500">
                                 {{ $item->fasilitas?->jenis ?? '-' }}{{ $item->fasilitas?->wilayah ? ' • '.$item->fasilitas->wilayah->nama_wilayah : '' }}
                             </div>
+                            @php($tugasFasilitas = $tugasAktifPerFasilitas->get($item->id_fasilitas, collect()))
+                            @if ($tugasFasilitas->isNotEmpty())
+                                <div class="mt-1 text-xs font-medium text-amber-700">{{ $tugasFasilitas->count() }} tugas aktif Anda di fasilitas ini</div>
+                            @endif
                         </td>
                         <td class="p-3.5 whitespace-nowrap">
                             <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Models\InspeksiFasilitas::warnaKondisi($item->kondisi) }}">
@@ -100,6 +104,9 @@
                                    class="rounded-md px-2.5 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100">
                                     Detail
                                 </a>
+                                @if ($tugasFasilitas->count() === 1)
+                                    <x-petugas.tombol-selesaikan :laporan="$tugasFasilitas->first()" />
+                                @endif
                                 @if ((int) $item->id_petugas === $idPenggunaLogin)
                                     <a href="{{ route('petugas.inspeksi.edit', $item) }}"
                                        class="rounded-md px-2.5 py-1.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50">

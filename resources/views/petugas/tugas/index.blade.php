@@ -134,11 +134,14 @@
                             </span>
                         </td>
                         <td class="p-3 text-gray-600">{{ $laporan->updated_at?->diffForHumans() ?? '-' }}</td>
-                        <td class="p-3 text-right">
-                            <a href="{{ route('petugas.tugas.show', $laporan) }}"
-                               class="inline-block rounded-md border border-brand-600 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50">
-                                Detail
-                            </a>
+                        <td class="p-3">
+                            <div class="flex items-center justify-end gap-2">
+                                <a href="{{ route('petugas.tugas.show', $laporan) }}"
+                                   class="inline-block rounded-lg border border-brand-600 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50">
+                                    Detail
+                                </a>
+                                <x-petugas.tombol-selesaikan :laporan="$laporan" />
+                            </div>
                         </td>
                     </tr>
                 @empty

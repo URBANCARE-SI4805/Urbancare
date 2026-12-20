@@ -14,6 +14,7 @@
         </div>
 
         <div class="flex items-center gap-2">
+            <x-petugas.tombol-selesaikan :laporan="$jadwal->laporan" ukuran="besar" />
             <a href="{{ route('petugas.jadwal.edit', $jadwal) }}"
                class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100">
                 Ubah
@@ -104,10 +105,11 @@
                 </dl>
 
                 @if (\Illuminate\Support\Facades\Route::has('petugas.tugas.show'))
-                    <div class="mt-4 border-t border-gray-100 pt-4">
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
                         <a href="{{ route('petugas.tugas.show', $jadwal->laporan) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
                             Lihat Detail Tugas &amp; Perbarui Progres <span aria-hidden="true">&rarr;</span>
                         </a>
+                        <x-petugas.tombol-selesaikan :laporan="$jadwal->laporan" />
                     </div>
                 @endif
             </div>

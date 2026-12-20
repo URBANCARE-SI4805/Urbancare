@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\TransisiStatusTidakValid;
+use App\Models\JadwalPenanganan;
 use App\Models\Lampiran;
 use App\Models\Laporan;
 use App\Models\ProgresPenanganan;
@@ -64,6 +65,8 @@ class ProgresPenangananService
 
     /**
      * Menyelesaikan penanganan laporan dengan hasil akhir dan foto bukti penanganan.
+     * Laporan yang masih Ditugaskan otomatis dicatat Diproses lebih dulu agar alur status tetap utuh,
+     * lalu jadwal penanganan terkait yang belum selesai ikut ditandai Selesai.
      *
      * @param  array<int, UploadedFile>  $fotoBukti
      */
@@ -80,7 +83,16 @@ class ProgresPenangananService
 
         try {
             return DB::transaction(function () use ($laporan, $petugas, $catatan, $hasilPenanganan, $fotoBukti, &$tersimpan) {
+                if ((int) $laporan->id_status === StatusLaporan::DITUGASKAN) {
+                    $this->statusService->mulaiProses($laporan, $petugas, 'Penanganan dimulai dan langsung diselesaikan oleh petugas');
+                }
+
                 $this->statusService->selesaikan($laporan, $petugas, $catatan);
+
+                JadwalPenanganan::query()
+                    ->where('id_laporan', $laporan->id_laporan)
+                    ->where('status', '!=', JadwalPenanganan::STATUS_SELESAI)
+                    ->update(['status' => JadwalPenanganan::STATUS_SELESAI]);
 
                 $progres = ProgresPenanganan::create([
                     'id_laporan' => $laporan->id_laporan,

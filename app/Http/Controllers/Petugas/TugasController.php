@@ -111,7 +111,10 @@ class TugasController extends Controller
                 StatusLaporan::DITUGASKAN,
                 StatusLaporan::DIPROSES,
             ], true),
-            'bisaSelesaikan' => $statusSekarang === StatusLaporan::DIPROSES,
+            'bisaSelesaikan' => in_array($statusSekarang, [
+                StatusLaporan::DITUGASKAN,
+                StatusLaporan::DIPROSES,
+            ], true),
         ]);
     }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Exceptions\TransisiStatusTidakValid;
+use App\Models\JadwalPenanganan;
 use App\Models\Lampiran;
 use App\Models\Laporan;
 use App\Models\ProgresPenanganan;
@@ -86,7 +87,7 @@ class ProgresPenangananTest extends TestCase
             'file_path' => 'laporan/rusak.jpg',
         ]);
 
-        // Status Ditugaskan: form Perbarui Progres tampil, Selesaikan belum tampil
+        // Status Ditugaskan: form Perbarui Progres dan Selesaikan sama-sama tampil
         $this->actingAs($petugas)
             ->get(route('petugas.tugas.show', $laporanDitugaskan))
             ->assertOk()
@@ -94,7 +95,8 @@ class ProgresPenangananTest extends TestCase
             ->assertSee('Trotoar Rusak Jl. Merdeka')
             ->assertSee('laporan/rusak.jpg', false)
             ->assertSee('Perbarui Progres')
-            ->assertDontSee('Selesaikan Penanganan');
+            ->assertSee('Selesaikan Penanganan')
+            ->assertSee('sistem akan mencatat tahap');
 
         // Status Diproses dengan riwayat progres + bukti: kedua form tampil
         $laporanDiproses = Laporan::factory()->diproses()->create([
@@ -250,11 +252,40 @@ class ProgresPenangananTest extends TestCase
         $this->assertCount(1, $serviceMata->notifikasi);
     }
 
-    public function test_selesaikan_laporan_yang_masih_ditugaskan_atau_sudah_selesai_ditolak_dengan_flash_gagal(): void
+    public function test_selesaikan_laporan_ditugaskan_otomatis_mencatat_diproses_lalu_selesai_dan_menutup_jadwal(): void
+    {
+        $petugas = User::factory()->petugas()->create();
+        $laporan = Laporan::factory()->ditugaskan()->create(['id_petugas' => $petugas->id_user]);
+        $jadwal = JadwalPenanganan::factory()->terjadwal()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_petugas' => $petugas->id_user,
+        ]);
+
+        $serviceMata = $this->buatServiceMata();
+        $this->app->instance(StatusLaporanService::class, $serviceMata);
+
+        $this->actingAs($petugas)
+            ->post(route('petugas.tugas.selesai', $laporan), [
+                'catatan' => 'Perbaikan langsung tuntas saat kunjungan pertama.',
+                'hasil_penanganan' => 'Saluran air sudah bersih dan mengalir lancar.',
+                'foto' => [$this->foto('langsung.jpg')],
+            ])
+            ->assertRedirect(route('petugas.tugas.show', $laporan))
+            ->assertSessionHas('sukses');
+
+        $this->assertSame(StatusLaporan::SELESAI, (int) $laporan->fresh()->id_status);
+        $this->assertSame(
+            [StatusLaporan::DIPROSES, StatusLaporan::SELESAI],
+            array_column($serviceMata->riwayat, 'id_status'),
+        );
+        $this->assertSame(JadwalPenanganan::STATUS_SELESAI, $jadwal->fresh()->status);
+    }
+
+    public function test_selesaikan_laporan_yang_sudah_selesai_ditolak_dengan_flash_gagal(): void
     {
         $petugas = User::factory()->petugas()->create();
 
-        foreach (['ditugaskan', 'selesai'] as $state) {
+        foreach (['selesai'] as $state) {
             $laporan = Laporan::factory()->{$state}()->create(['id_petugas' => $petugas->id_user]);
             $statusAwal = (int) $laporan->id_status;
 

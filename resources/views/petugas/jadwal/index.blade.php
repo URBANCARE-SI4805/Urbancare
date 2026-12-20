@@ -104,6 +104,7 @@
                                    class="rounded-md px-2.5 py-1.5 text-xs font-medium text-brand-700 transition-colors hover:bg-brand-50">
                                     Ubah
                                 </a>
+                                <x-petugas.tombol-selesaikan :laporan="$item->laporan" />
                                 <button type="button"
                                         data-modal-hapus="modal-hapus-jadwal"
                                         data-hapus-url="{{ route('petugas.jadwal.destroy', $item) }}"

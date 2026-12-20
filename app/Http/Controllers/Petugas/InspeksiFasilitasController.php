@@ -7,9 +7,12 @@ use App\Http\Requests\StoreInspeksiFasilitasRequest;
 use App\Http\Requests\UpdateInspeksiFasilitasRequest;
 use App\Models\FasilitasKota;
 use App\Models\InspeksiFasilitas;
+use App\Models\Laporan;
+use App\Models\StatusLaporan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class InspeksiFasilitasController extends Controller
 {
@@ -32,8 +35,14 @@ class InspeksiFasilitasController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $tugasAktifPerFasilitas = $this->tugasAktifPetugas(
+            $request,
+            $daftarInspeksi->getCollection()->pluck('id_fasilitas')->filter()->unique()->all(),
+        )->groupBy('id_fasilitas');
+
         return view('petugas.inspeksi.index', [
             'daftarInspeksi' => $daftarInspeksi,
+            'tugasAktifPerFasilitas' => $tugasAktifPerFasilitas,
             'daftarFasilitas' => $this->daftarFasilitas(),
             'daftarKondisi' => InspeksiFasilitas::DAFTAR_KONDISI,
             'cari' => $cari,
@@ -68,13 +77,37 @@ class InspeksiFasilitasController extends Controller
             ->with('sukses', 'Catatan inspeksi fasilitas berhasil ditambahkan.');
     }
 
-    public function show(InspeksiFasilitas $inspeksi): View
+    public function show(Request $request, InspeksiFasilitas $inspeksi): View
     {
         $inspeksi->load(['fasilitas.wilayah.induk', 'petugas']);
 
         return view('petugas.inspeksi.show', [
             'inspeksi' => $inspeksi,
+            'tugasAktifFasilitas' => $this->tugasAktifPetugas($request, [$inspeksi->id_fasilitas]),
         ]);
+    }
+
+    /**
+     * Laporan aktif (Ditugaskan/Diproses) milik petugas login pada fasilitas tertentu,
+     * agar petugas dapat langsung menyelesaikan penanganan dari halaman inspeksi.
+     *
+     * @param  array<int, int|string|null>  $idFasilitas
+     */
+    private function tugasAktifPetugas(Request $request, array $idFasilitas): Collection
+    {
+        $idFasilitas = array_values(array_filter($idFasilitas));
+
+        if ($idFasilitas === []) {
+            return collect();
+        }
+
+        return Laporan::query()
+            ->with('status')
+            ->where('id_petugas', $request->user()->id_user)
+            ->whereIn('id_fasilitas', $idFasilitas)
+            ->whereIn('id_status', [StatusLaporan::DITUGASKAN, StatusLaporan::DIPROSES])
+            ->orderBy('created_at')
+            ->get();
     }
 
     public function edit(Request $request, InspeksiFasilitas $inspeksi): View

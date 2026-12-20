@@ -64,7 +64,7 @@
     @if ($jumlahBelumDimulai > 0 || $jumlahSiapSelesai > 0)
         <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
             @if ($jumlahBelumDimulai > 0)
-                <div><strong>{{ $jumlahBelumDimulai }}</strong> tugas belum dimulai &mdash; kirim progres pertama agar status berubah menjadi <strong>Diproses</strong>.</div>
+                <div><strong>{{ $jumlahBelumDimulai }}</strong> tugas belum dimulai &mdash; kirim progres agar status berubah menjadi <strong>Diproses</strong>, atau langsung selesaikan bila pekerjaan sudah tuntas.</div>
             @endif
             @if ($jumlahSiapSelesai > 0)
                 <div><strong>{{ $jumlahSiapSelesai }}</strong> tugas sedang diproses &mdash; gunakan <strong>Selesaikan Penanganan</strong> bila pekerjaan di lapangan sudah tuntas, agar warga dapat memberikan ulasan.</div>
@@ -134,18 +134,14 @@
                             </td>
                             <td class="whitespace-nowrap p-3 text-gray-600">{{ $laporan->updated_at?->diffForHumans() ?? '-' }}</td>
                             @if ($tautanTugasTersedia)
-                                <td class="p-3 text-center">
-                                    @if ($sedangDiproses)
-                                        <a href="{{ route('petugas.tugas.show', $laporan) }}#selesaikan"
-                                           class="inline-block whitespace-nowrap rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700">
-                                            Selesaikan
-                                        </a>
-                                    @else
+                                <td class="p-3">
+                                    <div class="flex items-center justify-center gap-2">
                                         <a href="{{ route('petugas.tugas.show', $laporan) }}#perbarui-progres"
-                                           class="inline-block whitespace-nowrap rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
-                                            Mulai Kerjakan
+                                           class="inline-block whitespace-nowrap rounded-lg border border-brand-600 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-50">
+                                            {{ $sedangDiproses ? 'Perbarui Progres' : 'Mulai Kerjakan' }}
                                         </a>
-                                    @endif
+                                        <x-petugas.tombol-selesaikan :laporan="$laporan" />
+                                    </div>
                                 </td>
                             @endif
                         </tr>
@@ -194,7 +190,10 @@
                                     Estimasi selesai {{ $jadwal->estimasi_selesai?->format('d M Y') ?? '-' }}
                                 </div>
                             </div>
-                            <span class="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">{{ $jadwal->status }}</span>
+                            <div class="flex shrink-0 flex-col items-end gap-2">
+                                <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Models\JadwalPenanganan::warnaStatus($jadwal->status) }}">{{ $jadwal->status }}</span>
+                                <x-petugas.tombol-selesaikan :laporan="$laporanTerkait" />
+                            </div>
                         </div>
                     @empty
                         <p class="p-6 text-center text-sm text-gray-500">Belum ada jadwal kunjungan.</p>

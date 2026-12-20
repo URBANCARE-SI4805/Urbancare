@@ -3,9 +3,12 @@
 @section('title', 'Detail Tugas Penanganan')
 
 @section('content')
-    <div class="mb-4">
-        <a href="{{ route('petugas.tugas.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Tugas Saya</a>
-        <h1 class="mt-1 text-2xl font-bold text-gray-900">Detail Tugas Penanganan</h1>
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <a href="{{ route('petugas.tugas.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Tugas Saya</a>
+            <h1 class="mt-1 text-2xl font-bold text-gray-900">Detail Tugas Penanganan</h1>
+        </div>
+        <x-petugas.tombol-selesaikan :laporan="$laporan" ukuran="besar" />
     </div>
 
     @php
@@ -217,6 +220,11 @@
                         <p class="mt-1 text-xs text-gray-600">
                             Status laporan akan berubah menjadi <strong>Selesai</strong>, pelapor mendapat notifikasi dan dapat memberikan ulasan atas penanganan ini.
                         </p>
+                        @if ((int) $laporan->id_status === \App\Models\StatusLaporan::DITUGASKAN)
+                            <p class="mt-1 text-xs text-gray-600">
+                                Laporan ini belum memiliki progres; sistem akan mencatat tahap <strong>Diproses</strong> terlebih dahulu secara otomatis.
+                            </p>
+                        @endif
                     </div>
 
                     <div>
@@ -255,13 +263,6 @@
                         Selesaikan Penanganan
                     </button>
                 </form>
-            @endif
-
-            @if ((int) $laporan->id_status === \App\Models\StatusLaporan::DITUGASKAN)
-                <div class="rounded-lg border border-gray-200 bg-gray-50 p-5 text-sm text-gray-700">
-                    <div class="font-semibold text-gray-900">Penyelesaian Tugas</div>
-                    <p class="mt-1">Form penyelesaian akan muncul setelah Anda mengirim progres pertama dan status laporan menjadi <strong>Diproses</strong>.</p>
-                </div>
             @endif
 
             @if (! $bisaPerbaruiProgres && ! $bisaSelesaikan)
