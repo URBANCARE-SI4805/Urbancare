@@ -40,6 +40,7 @@ return [
         ['label' => 'Buat Laporan', 'route' => 'warga.laporan.create', 'auth' => true],
         ['label' => 'Laporan Saya', 'route' => 'warga.laporan.index', 'auth' => true],
         ['label' => 'Lacak Laporan', 'route' => 'warga.lacak'],
+        ['label' => 'Ulasan Penanganan', 'route' => 'warga.ulasan.index', 'auth' => true],
         ['label' => 'Edukasi', 'route' => 'edukasi.index'],
         ['label' => 'Aspirasi', 'route' => 'warga.aspirasi.index', 'auth' => true],
         ['label' => 'Chat Bantuan', 'route' => 'warga.percakapan.index', 'auth' => true],

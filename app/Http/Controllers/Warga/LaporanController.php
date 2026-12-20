@@ -31,7 +31,7 @@ class LaporanController extends Controller
 
         $daftarLaporan = Laporan::query()
             ->milik($request->user())
-            ->with(['kategori', 'wilayah', 'status'])
+            ->with(['kategori', 'wilayah', 'status', 'ulasan'])
             ->withCount('progresPenanganan')
             ->when($status !== '', fn ($q) => $q->where('id_status', (int) $status))
             ->when($cari !== '', function ($q) use ($cari) {
@@ -70,6 +70,7 @@ class LaporanController extends Controller
             'unit',
             'petugas',
             'fotoKerusakan',
+            'ulasan',
             'progresPenanganan' => fn ($query) => $query
                 ->with(['petugas', 'status', 'fotoBukti'])
                 ->orderBy('created_at')

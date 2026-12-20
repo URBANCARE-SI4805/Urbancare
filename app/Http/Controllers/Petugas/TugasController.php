@@ -96,6 +96,7 @@ class TugasController extends Controller
             'status',
             'fotoKerusakan',
             'fotoBukti',
+            'ulasan',
             'progresPenanganan' => fn ($query) => $query
                 ->with(['petugas', 'status', 'fotoBukti'])
                 ->orderBy('created_at')

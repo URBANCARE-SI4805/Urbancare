@@ -170,10 +170,12 @@ class PenugasanPetugasBrowserTest extends DuskTestCase
                 ['Selesai', '1'],
             ], $kartu);
 
-            // Laporan Selesai tidak muncul di daftar tugas aktif
-            $browser->assertSee($this->penanda.' Tugas A')
-                ->assertSee($this->penanda.' Tugas C')
-                ->assertDontSee($selesai->judul);
+            // Laporan Selesai tidak muncul di tabel tugas aktif
+            $browser->within('table', function (Browser $tabel) use ($selesai) {
+                $tabel->assertSee($this->penanda.' Tugas A')
+                    ->assertSee($this->penanda.' Tugas C')
+                    ->assertDontSee($selesai->judul);
+            });
         });
     }
 
