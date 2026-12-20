@@ -52,7 +52,8 @@
             <div class="mt-3 grid gap-2 sm:grid-cols-5">
                 @for ($nilai = 1; $nilai <= 5; $nilai++)
                     @php($terpilih = (string) old('rating', $ulasan?->rating) === (string) $nilai)
-                    <label class="flex cursor-pointer flex-col items-center rounded-lg border p-3 text-center transition {{ $terpilih ? 'border-brand-600 bg-brand-50' : 'border-gray-200 hover:bg-gray-50' }}">
+                    {{-- Tanda terpilih memakai has-checked agar langsung berubah saat diklik --}}
+                    <label class="group relative flex cursor-pointer flex-col items-center rounded-lg border border-gray-200 p-3 text-center transition hover:bg-gray-50 has-checked:border-brand-600 has-checked:bg-brand-50 has-checked:ring-2 has-checked:ring-brand-600 has-focus-visible:ring-2 has-focus-visible:ring-brand-300">
                         <input
                             type="radio"
                             name="rating"
@@ -61,9 +62,11 @@
                             required
                             class="sr-only"
                         >
+                        <span class="absolute -right-2 -top-2 hidden h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white shadow group-has-checked:flex" aria-hidden="true">✓</span>
                         <span class="text-base font-bold text-amber-500">{{ str_repeat('★', $nilai) }}</span>
-                        <span class="mt-1 text-xs font-semibold text-gray-900">{{ $nilai }} / 5</span>
-                        <span class="text-[11px] text-gray-500">{{ \App\Models\UlasanPenanganan::labelRating($nilai) }}</span>
+                        <span class="mt-1 text-xs font-semibold text-gray-900 group-has-checked:text-brand-700">{{ $nilai }} / 5</span>
+                        <span class="text-[11px] text-gray-500 group-has-checked:font-medium group-has-checked:text-brand-700">{{ \App\Models\UlasanPenanganan::labelRating($nilai) }}</span>
+                        <span class="mt-1 hidden text-[10px] font-semibold uppercase tracking-wide text-brand-700 group-has-checked:block">Dipilih</span>
                     </label>
                 @endfor
             </div>
