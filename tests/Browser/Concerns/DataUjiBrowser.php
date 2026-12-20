@@ -92,7 +92,7 @@ trait DataUjiBrowser
             ->type('email', $user->email)
             ->type('password', 'password')
             ->press('Masuk')
-            ->waitForLocation($tujuan);
+            ->waitForLocation($tujuan, 15);
     }
 
     /**
@@ -101,10 +101,17 @@ trait DataUjiBrowser
     protected function buatFotoSementara(): string
     {
         $path = sys_get_temp_dir().'/urbancare-dusk-'.Str::random(8).'.png';
-        $gambar = imagecreatetruecolor(40, 40);
-        imagefill($gambar, 0, 0, imagecolorallocate($gambar, 200, 60, 60));
-        imagepng($gambar, $path);
-        imagedestroy($gambar);
+
+        if (function_exists('imagecreatetruecolor')) {
+            $gambar = imagecreatetruecolor(40, 40);
+            imagefill($gambar, 0, 0, imagecolorallocate($gambar, 200, 60, 60));
+            imagepng($gambar, $path);
+            imagedestroy($gambar);
+        } else {
+            // PNG 1x1 merah sebagai fallback jika ekstensi GD tidak aktif.
+            $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+            file_put_contents($path, $png);
+        }
 
         return $path;
     }

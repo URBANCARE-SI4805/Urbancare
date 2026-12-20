@@ -25,6 +25,7 @@ class InspeksiFasilitasController extends Controller
 
         $daftarInspeksi = InspeksiFasilitas::query()
             ->with(['fasilitas.wilayah', 'petugas'])
+            ->where('id_petugas', $request->user()->id_user)
             ->filter([
                 'cari' => $cari,
                 'kondisi' => $kondisi,

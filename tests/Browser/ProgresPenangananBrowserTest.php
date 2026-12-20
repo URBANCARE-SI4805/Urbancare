@@ -85,8 +85,8 @@ class ProgresPenangananBrowserTest extends DuskTestCase
                 ->assertSee($laporan->judul)
                 ->assertSee('Belum ada pembaruan progres penanganan.')
                 ->assertSee('Mengirim progres pertama akan otomatis mengubah status laporan menjadi Diproses.')
-                // Form selesaikan belum tersedia saat status Ditugaskan
-                ->assertMissing('#hasil_penanganan')
+                // Form selesaikan tersedia sejak status Ditugaskan (sesuai PR #37)
+                ->assertVisible('#hasil_penanganan')
                 // Kirim progres pertama dengan foto bukti
                 ->type('#progres_catatan', $catatanProgres)
                 ->attach('#progres_foto', $this->buatFotoSementara())
