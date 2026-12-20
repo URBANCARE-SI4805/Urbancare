@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\FasilitasKota;
+use App\Models\InspeksiFasilitas;
+use App\Models\JadwalPenanganan;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
 use App\Models\UlasanPenanganan;
@@ -134,20 +137,51 @@ class SelesaikanPenangananDanUlasanTest extends TestCase
             ->assertSee(route('warga.ulasan.index'), false);
     }
 
-    public function test_tugas_ditugaskan_menampilkan_tombol_mulai_kerjakan_dan_petunjuk_penyelesaian(): void
+    public function test_tombol_selesaikan_penanganan_tampil_di_dashboard_tugas_saya_jadwal_dan_inspeksi(): void
     {
         $petugas = User::factory()->petugas()->create();
-        $laporan = Laporan::factory()->ditugaskan()->create(['id_petugas' => $petugas->id_user]);
+        $laporan = Laporan::factory()->ditugaskan()->create([
+            'id_petugas' => $petugas->id_user,
+            'id_fasilitas' => FasilitasKota::factory()->create()->id_fasilitas,
+        ]);
+
+        $tautanSelesaikan = route('petugas.tugas.show', $laporan).'#selesaikan';
 
         $this->actingAs($petugas)
             ->get(route('petugas.dashboard'))
             ->assertOk()
             ->assertSee('Mulai Kerjakan')
-            ->assertSee(route('petugas.tugas.show', $laporan).'#perbarui-progres', false);
+            ->assertSee($tautanSelesaikan, false);
 
         $this->actingAs($petugas)
-            ->get(route('petugas.tugas.show', $laporan))
+            ->get(route('petugas.tugas.index'))
             ->assertOk()
-            ->assertSee('Form penyelesaian akan muncul setelah Anda mengirim progres pertama');
+            ->assertSee($tautanSelesaikan, false);
+
+        $jadwal = JadwalPenanganan::factory()->terjadwal()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_petugas' => $petugas->id_user,
+        ]);
+
+        $this->actingAs($petugas)->get(route('petugas.jadwal.index'))->assertOk()->assertSee($tautanSelesaikan, false);
+        $this->actingAs($petugas)->get(route('petugas.jadwal.show', $jadwal))->assertOk()->assertSee($tautanSelesaikan, false);
+
+        $inspeksi = InspeksiFasilitas::factory()->create([
+            'id_fasilitas' => $laporan->id_fasilitas,
+            'id_petugas' => $petugas->id_user,
+        ]);
+
+        $this->actingAs($petugas)->get(route('petugas.inspeksi.index'))->assertOk()->assertSee($tautanSelesaikan, false);
+        $this->actingAs($petugas)
+            ->get(route('petugas.inspeksi.show', $inspeksi))
+            ->assertOk()
+            ->assertSee('Tugas Aktif Anda di Fasilitas Ini')
+            ->assertSee($tautanSelesaikan, false);
+
+        // Petugas lain tidak melihat tombol selesaikan untuk tugas yang bukan miliknya
+        $petugasLain = User::factory()->petugas()->create();
+        $this->actingAs($petugasLain)
+            ->get(route('petugas.jadwal.show', $jadwal))
+            ->assertDontSee($tautanSelesaikan, false);
     }
 }

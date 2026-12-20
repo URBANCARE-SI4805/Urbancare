@@ -72,6 +72,26 @@
                 <p class="mt-2 whitespace-pre-line rounded-lg bg-gray-50 p-4 text-gray-800">{{ $inspeksi->catatan }}</p>
             </div>
         </div>
+
+        @if ($tugasAktifFasilitas->isNotEmpty())
+            <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-xs">
+                <h2 class="text-lg font-semibold text-gray-900">Tugas Aktif Anda di Fasilitas Ini</h2>
+                <p class="mt-0.5 text-sm text-gray-600">Selesaikan penanganan agar status laporan berubah menjadi Selesai dan pelapor dapat memberikan ulasan.</p>
+
+                <ul class="mt-4 divide-y divide-gray-100">
+                    @foreach ($tugasAktifFasilitas as $tugas)
+                        <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                            <div class="min-w-0">
+                                <div class="font-mono text-xs text-gray-500">{{ $tugas->nomor_tiket }}</div>
+                                <a href="{{ route('petugas.tugas.show', $tugas) }}" class="font-medium text-brand-700 hover:underline">{{ $tugas->judul }}</a>
+                                <span class="ml-1 rounded-full px-2 py-0.5 text-xs font-semibold {{ \App\Models\StatusLaporan::warna((int) $tugas->id_status) }}">{{ $tugas->status?->nama_status }}</span>
+                            </div>
+                            <x-petugas.tombol-selesaikan :laporan="$tugas" />
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </div>
 
     <x-modal-hapus id="modal-hapus-inspeksi-detail" judul="Hapus Catatan Inspeksi" />
