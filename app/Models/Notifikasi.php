@@ -78,6 +78,26 @@ class Notifikasi extends Model
         return $query->where('is_dibaca', true);
     }
 
+    public function scopeFilter(Builder $query, string $statusBaca, string $tipe, string $cari): Builder
+    {
+        return $query
+            ->when($statusBaca === 'belum_dibaca', fn (Builder $q) => $q->belumDibaca())
+            ->when($statusBaca === 'sudah_dibaca', fn (Builder $q) => $q->sudahDibaca())
+            ->when($tipe !== '', fn (Builder $q) => $q->where('tipe', $tipe))
+            ->when($cari !== '', function (Builder $q) use ($cari) {
+                if (preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok)) {
+                    $q->where('id_laporan', (int) $cocok[1]);
+
+                    return;
+                }
+
+                $q->where(function (Builder $sub) use ($cari) {
+                    $sub->where('judul', 'like', '%'.$cari.'%')
+                        ->orWhere('pesan', 'like', '%'.$cari.'%');
+                });
+            });
+    }
+
     public function tandaiDibaca(): void
     {
         if ($this->is_dibaca) {

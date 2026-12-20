@@ -35,19 +35,7 @@ class NotifikasiController extends Controller
         $daftarNotifikasi = Notifikasi::query()
             ->milik($pengguna)
             ->with(['laporan.status'])
-            ->when($statusBaca === 'belum_dibaca', fn ($q) => $q->belumDibaca())
-            ->when($statusBaca === 'sudah_dibaca', fn ($q) => $q->sudahDibaca())
-            ->when($tipe !== '', fn ($q) => $q->where('tipe', $tipe))
-            ->when($cari !== '', function ($q) use ($cari) {
-                if (preg_match('/^URB-\d{4}-(\d+)$/i', $cari, $cocok)) {
-                    $q->where('id_laporan', (int) $cocok[1]);
-                } else {
-                    $q->where(function ($sub) use ($cari) {
-                        $sub->where('judul', 'like', '%'.$cari.'%')
-                            ->orWhere('pesan', 'like', '%'.$cari.'%');
-                    });
-                }
-            })
+            ->filter($statusBaca, $tipe, $cari)
             ->orderByDesc('created_at')
             ->orderByDesc('id_notifikasi')
             ->paginate(10)

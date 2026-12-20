@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\KategoriMasalah;
+use App\Models\Laporan;
+use App\Models\UnitPenanganan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -88,8 +90,44 @@ class KelolaKategoriTest extends TestCase
             ->assertSessionHasErrors(['deskripsi' => 'Deskripsi maksimal 500 karakter.']);
     }
 
-    // TODO: tes "kategori yang dipakai tidak bisa dihapus" ditambahkan setelah model Laporan
-    // dan kolom unit_penanganan.id_kategori tersedia di main.
+    public function test_kategori_yang_masih_dipakai_laporan_dan_unit_tidak_bisa_dihapus(): void
+    {
+        $kategori = KategoriMasalah::factory()->create();
+        Laporan::factory()->count(2)->create(['id_kategori' => $kategori->id_kategori]);
+        UnitPenanganan::factory()->create(['id_kategori' => $kategori->id_kategori]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.kategori.destroy', $kategori))
+            ->assertRedirect(route('admin.kategori.index'))
+            ->assertSessionHas('gagal', 'Kategori tidak dapat dihapus karena masih digunakan oleh 2 laporan dan 1 unit penanganan.');
+
+        $this->assertDatabaseHas('kategori_masalah', ['id_kategori' => $kategori->id_kategori]);
+        $this->assertSame(1, UnitPenanganan::where('id_kategori', $kategori->id_kategori)->count());
+    }
+
+    public function test_kategori_yang_hanya_dipakai_unit_penanganan_juga_tidak_bisa_dihapus(): void
+    {
+        $kategori = KategoriMasalah::factory()->create();
+        UnitPenanganan::factory()->create(['id_kategori' => $kategori->id_kategori]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.kategori.destroy', $kategori))
+            ->assertSessionHas('gagal', 'Kategori tidak dapat dihapus karena masih digunakan oleh 0 laporan dan 1 unit penanganan.');
+
+        $this->assertDatabaseHas('kategori_masalah', ['id_kategori' => $kategori->id_kategori]);
+    }
+
+    public function test_pesan_gagal_hapus_kategori_tampil_di_halaman_daftar(): void
+    {
+        $kategori = KategoriMasalah::factory()->create();
+        Laporan::factory()->create(['id_kategori' => $kategori->id_kategori]);
+
+        $this->actingAs($this->admin())
+            ->followingRedirects()
+            ->delete(route('admin.kategori.destroy', $kategori))
+            ->assertOk()
+            ->assertSee('Kategori tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 0 unit penanganan.');
+    }
 
     public function test_warga_dan_petugas_mendapat_403(): void
     {

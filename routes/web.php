@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\FasilitasKotaController;
 use App\Http\Controllers\Admin\InventarisMaterialController;
 use App\Http\Controllers\Admin\KategoriController;
 use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasiController;
+use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PercakapanBantuanController as AdminPercakapanBantuanController;
 use App\Http\Controllers\Admin\PrioritasController;
@@ -18,6 +19,8 @@ use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Api\WilayahController as ApiWilayahController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\EdukasiController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\Petugas\DashboardController as PetugasDashboardController;
 use App\Http\Controllers\Petugas\InspeksiFasilitasController;
 use App\Http\Controllers\Petugas\JadwalPenangananController;
@@ -120,6 +123,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // === PBI-09: Pembaruan Progres & Hasil Penanganan (Lutfi) ===
 Route::middleware(['auth', 'role:petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('tugas', [TugasController::class, 'index'])->name('tugas.index');
     Route::get('tugas/{laporan}', [TugasController::class, 'show'])->name('tugas.show');
     Route::post('tugas/{laporan}/progres', [TugasController::class, 'simpanProgres'])->name('tugas.progres');
     Route::post('tugas/{laporan}/selesai', [TugasController::class, 'selesaikan'])->name('tugas.selesai');
@@ -264,3 +268,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         ->name('percakapan.destroy');
 });
 // === Akhir PBI-15 ===
+
+// === PBI-16 (SCRUM-24) - Siti ===
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('laporan', [AdminLaporanController::class, 'index'])->name('laporan.index');
+    Route::get('laporan/ekspor', [AdminLaporanController::class, 'ekspor'])->name('laporan.ekspor');
+    Route::get('laporan/{laporan}', [AdminLaporanController::class, 'show'])
+        ->whereNumber('laporan')
+        ->name('laporan.show');
+});
+// === Akhir PBI-16 ===

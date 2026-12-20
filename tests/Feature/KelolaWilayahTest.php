@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\FasilitasKota;
+use App\Models\Laporan;
 use App\Models\User;
 use App\Models\Wilayah;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -164,8 +166,43 @@ class KelolaWilayahTest extends TestCase
         $this->assertDatabaseHas('wilayah', ['id_wilayah' => $kecamatan->id_wilayah, 'tingkat' => 'kecamatan']);
     }
 
-    // TODO: tes "wilayah yang dipakai tidak bisa dihapus" ditambahkan setelah model Laporan
-    // dan FasilitasKota tersedia di main.
+    public function test_kelurahan_yang_masih_dipakai_laporan_dan_fasilitas_tidak_bisa_dihapus(): void
+    {
+        $kelurahan = Wilayah::factory()->kelurahan()->create();
+        Laporan::factory()->create(['id_wilayah' => $kelurahan->id_wilayah]);
+        FasilitasKota::factory()->count(2)->create(['id_wilayah' => $kelurahan->id_wilayah]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.wilayah.destroy', $kelurahan))
+            ->assertRedirect(route('admin.wilayah.index'))
+            ->assertSessionHas('gagal', 'Wilayah tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 2 fasilitas kota.');
+
+        $this->assertDatabaseHas('wilayah', ['id_wilayah' => $kelurahan->id_wilayah]);
+    }
+
+    public function test_kecamatan_tanpa_kelurahan_yang_dipakai_fasilitas_tidak_bisa_dihapus(): void
+    {
+        $kecamatan = Wilayah::factory()->create();
+        FasilitasKota::factory()->create(['id_wilayah' => $kecamatan->id_wilayah]);
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.wilayah.destroy', $kecamatan))
+            ->assertSessionHas('gagal', 'Wilayah tidak dapat dihapus karena masih digunakan oleh 0 laporan dan 1 fasilitas kota.');
+
+        $this->assertDatabaseHas('wilayah', ['id_wilayah' => $kecamatan->id_wilayah]);
+    }
+
+    public function test_pesan_gagal_hapus_wilayah_tampil_di_halaman_daftar(): void
+    {
+        $kelurahan = Wilayah::factory()->kelurahan()->create();
+        Laporan::factory()->create(['id_wilayah' => $kelurahan->id_wilayah]);
+
+        $this->actingAs($this->admin())
+            ->followingRedirects()
+            ->delete(route('admin.wilayah.destroy', $kelurahan))
+            ->assertOk()
+            ->assertSee('Wilayah tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 0 fasilitas kota.');
+    }
 
     public function test_non_admin_mendapat_403_dan_tamu_diarahkan_ke_login(): void
     {
