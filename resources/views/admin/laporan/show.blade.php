@@ -61,6 +61,22 @@
                         <dd class="font-medium text-gray-900">{{ $laporan->alamat_lokasi }}</dd>
                     </div>
                 </dl>
+
+                <div class="border-t border-gray-100 pt-4 text-sm">
+                    <div class="mb-2 text-xs text-gray-500">Foto Kerusakan</div>
+                    @if ($laporan->fotoKerusakan->isEmpty())
+                        <p class="text-gray-500">Tidak ada foto kerusakan.</p>
+                    @else
+                        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            @foreach ($laporan->fotoKerusakan as $foto)
+                                <a href="{{ $foto->url }}" target="_blank" rel="noopener"
+                                   class="block overflow-hidden rounded-lg border border-gray-200">
+                                    <img src="{{ $foto->url }}" alt="Foto kerusakan" class="h-32 w-full object-cover">
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
             </section>
 
             <section class="rounded-lg border border-gray-200 bg-white p-5">
@@ -88,6 +104,35 @@
                                         <div class="text-xs font-semibold uppercase">Hasil Penanganan</div>
                                         <p class="mt-1 whitespace-pre-line">{{ $progres->hasil_penanganan }}</p>
                                     </div>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+            </section>
+
+            <section class="rounded-lg border border-gray-200 bg-white p-5">
+                <h2 class="text-base font-semibold text-gray-900">Riwayat Laporan</h2>
+                @if ($laporan->riwayatLaporan->isEmpty())
+                    <p class="mt-2 text-sm text-gray-500">Belum ada catatan riwayat laporan.</p>
+                @else
+                    <ol class="mt-3 space-y-3">
+                        @foreach ($laporan->riwayatLaporan as $riwayat)
+                            <li class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="rounded-full px-2.5 py-0.5 font-semibold {{ \App\Models\StatusLaporan::warna((int) $riwayat->id_status) }}">
+                                            {{ $riwayat->status?->nama_status ?? '-' }}
+                                        </span>
+                                        <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ \App\Models\RiwayatLaporan::warnaPeran($riwayat->user?->role) }}">
+                                            {{ $riwayat->labelPeranPelaku() }}
+                                        </span>
+                                        <span class="font-medium text-gray-800">{{ $riwayat->user?->name ?? '-' }}</span>
+                                    </div>
+                                    <span class="text-gray-500">{{ $riwayat->created_at?->format('d M Y H:i') ?? '-' }}</span>
+                                </div>
+                                @if ($riwayat->catatan)
+                                    <p class="mt-2 whitespace-pre-line text-gray-700">{{ $riwayat->catatan }}</p>
                                 @endif
                             </li>
                         @endforeach
