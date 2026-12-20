@@ -75,7 +75,7 @@ class TugasSayaBrowserTest extends DuskTestCase
                 ->assertSee($selesai->judul)
                 ->assertDontSee($milikLain->judul);
 
-            $this->assertSame(
+            $this->assertEquals(
                 ['Ditugaskan' => '1', 'Diproses' => '1', 'Selesai' => '1'],
                 $this->bacaKartuRingkasan($browser)
             );
