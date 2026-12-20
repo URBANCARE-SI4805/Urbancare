@@ -173,6 +173,11 @@ class InspeksiFasilitasTest extends TestCase
         ]);
 
         $this->actingAs($petugasB)
+            ->get(route('petugas.inspeksi.index'))
+            ->assertOk()
+            ->assertDontSee('Catatan asli milik Petugas A.');
+
+        $this->actingAs($petugasB)
             ->get(route('petugas.inspeksi.edit', $inspeksiMilikA))
             ->assertForbidden();
 
