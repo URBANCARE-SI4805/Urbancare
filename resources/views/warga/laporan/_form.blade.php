@@ -115,7 +115,7 @@
     </div>
 
     <div class="flex gap-2">
-        <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">{{ $mengubah ? 'Simpan Perubahan' : 'Kirim Laporan' }}</button>
+        <x-button type="submit" class="font-semibold">{{ $mengubah ? 'Simpan Perubahan' : 'Kirim Laporan' }}</x-button>
         <a href="{{ route('warga.laporan.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Batal</a>
     </div>
 </div>

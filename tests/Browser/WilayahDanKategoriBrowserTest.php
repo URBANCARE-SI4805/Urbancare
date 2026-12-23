@@ -48,7 +48,9 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
             $browser->type('cari', $this->penanda)
                 ->press('Cari')
                 ->waitForText($nama)
-                ->click('a[href$="/admin/kategori/'.$kategori->id_kategori.'/edit"]')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($kategori) {
+                    $tabel->click('a[href$="/admin/kategori/'.$kategori->id_kategori.'/edit"]');
+                })
                 ->waitForText('Ubah Kategori Masalah')
                 ->assertInputValue('nama_kategori', $nama)
                 ->type('nama_kategori', $namaBaru)
@@ -59,9 +61,14 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
 
             $this->assertSame($namaBaru, $kategori->fresh()->nama_kategori);
 
-            // Hapus dengan konfirmasi
-            $browser->press('Hapus')
-                ->acceptDialog()
+            // Hapus dengan modal konfirmasi
+            $browser->within('.hidden.md\\:block', function (Browser $tabel) use ($kategori) {
+                    $tabel->click('button[data-hapus-url$="/admin/kategori/'.$kategori->id_kategori.'"]');
+                })
+                ->waitFor('#modal-hapus-kategori[open]')
+                ->within('#modal-hapus-kategori', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('Kategori berhasil dihapus.')
                 ->assertDontSee($namaBaru);
 
@@ -159,10 +166,11 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
             $this->masukSebagai($browser, $admin, '/admin/dashboard')
                 ->visit('/admin/wilayah?cari='.urlencode($kecamatan->nama_wilayah))
                 ->assertSee('1 kelurahan')
-                ->within('form[action$="/admin/wilayah/'.$kecamatan->id_wilayah.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->click('button[data-hapus-url$="/admin/wilayah/'.$kecamatan->id_wilayah.'"]')
+                ->waitFor('#modal-hapus-wilayah[open]')
+                ->within('#modal-hapus-wilayah', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
                 })
-                ->acceptDialog()
                 ->waitForText('Hapus atau pindahkan dulu 1 kelurahan di kecamatan ini.');
         });
 
@@ -187,10 +195,13 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
             $this->masukSebagai($browser, $admin, '/admin/dashboard')
                 ->visit('/admin/kategori?cari='.urlencode($kategori->nama_kategori))
                 ->assertSee($kategori->nama_kategori)
-                ->within('form[action$="/admin/kategori/'.$kategori->id_kategori.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($kategori) {
+                    $tabel->click('button[data-hapus-url$="/admin/kategori/'.$kategori->id_kategori.'"]');
                 })
-                ->acceptDialog()
+                ->waitFor('#modal-hapus-kategori[open]')
+                ->within('#modal-hapus-kategori', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('Kategori tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 1 unit penanganan.')
                 ->assertPathIs('/admin/kategori')
                 ->assertDontSee('Kategori berhasil dihapus.');
@@ -217,10 +228,13 @@ class WilayahDanKategoriBrowserTest extends DuskTestCase
             $this->masukSebagai($browser, $admin, '/admin/dashboard')
                 ->visit('/admin/wilayah?cari='.urlencode($master['kecamatan']->nama_wilayah))
                 ->assertSee($kelurahan->nama_wilayah)
-                ->within('form[action$="/admin/wilayah/'.$kelurahan->id_wilayah.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->script("document.querySelectorAll('details').forEach(function (d) { d.open = true; });");
+
+            $browser->click('button[data-hapus-url$="/admin/wilayah/'.$kelurahan->id_wilayah.'"]')
+                ->waitFor('#modal-hapus-wilayah[open]')
+                ->within('#modal-hapus-wilayah', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
                 })
-                ->acceptDialog()
                 ->waitForText('Wilayah tidak dapat dihapus karena masih digunakan oleh 1 laporan dan 0 fasilitas kota.')
                 ->assertPathIs('/admin/wilayah')
                 ->assertDontSee('Wilayah berhasil dihapus.');

@@ -5,58 +5,49 @@
 @section('content')
     @php($sedangDisaring = $cari !== '' || $status !== '')
 
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Aspirasi &amp; Saran Saya</h1>
-            <p class="mt-0.5 text-sm text-gray-600">Sampaikan usulan perbaikan kota dan pantau tanggapan resmi dari admin.</p>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Aspirasi &amp; Saran Saya</h1>
+            <p class="mt-1 text-sm text-slate-500 sm:text-base">Sampaikan usulan perbaikan kota dan pantau tanggapan resmi dari admin.</p>
         </div>
-        <a href="{{ route('warga.aspirasi.create') }}"
-           class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-            + Kirim Aspirasi / Saran
-        </a>
+        <x-button :href="route('warga.aspirasi.create')" variant="primary">+ Kirim Aspirasi / Saran</x-button>
     </div>
 
-    <form method="GET" action="{{ route('warga.aspirasi.index') }}" class="mb-4 flex flex-wrap items-center gap-2">
+    <form method="GET" action="{{ route('warga.aspirasi.index') }}"
+          class="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <input
             type="text"
             name="cari"
             value="{{ $cari }}"
             placeholder="Cari judul atau isi aspirasi..."
-            class="w-full max-w-xs rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
+            class="min-h-[44px] min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none"
         >
 
-        <select name="status" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+        <select name="status" class="min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-teal-600 focus:outline-none">
             <option value="">Semua status</option>
             @foreach ($daftarStatus as $opsiStatus)
                 <option value="{{ $opsiStatus }}" @selected($status === $opsiStatus)>{{ $opsiStatus }}</option>
             @endforeach
         </select>
 
-        <button type="submit" class="rounded-lg bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900">Filter</button>
+        <x-button type="submit" variant="primary">Filter</x-button>
         @if ($sedangDisaring)
-            <a href="{{ route('warga.aspirasi.index') }}"
-               class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                Reset
-            </a>
+            <x-button :href="route('warga.aspirasi.index')" variant="neutral">Reset</x-button>
         @endif
     </form>
 
     @if ($daftarAspirasi->isEmpty())
-        <div class="rounded-lg border border-gray-200 bg-white p-10 text-center">
-            @if ($sedangDisaring)
-                <p class="text-gray-600">Tidak ada aspirasi atau saran yang cocok dengan filter atau pencarian tersebut.</p>
-            @else
-                <p class="mb-4 text-gray-600">Kamu belum pernah mengirim aspirasi atau saran.</p>
-                <a href="{{ route('warga.aspirasi.create') }}"
-                   class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                    Kirim Aspirasi Pertama
-                </a>
-            @endif
-        </div>
+        @if ($sedangDisaring)
+            <x-empty-state judul="Tidak ada aspirasi" deskripsi="Tidak ada aspirasi atau saran yang cocok dengan filter atau pencarian tersebut." />
+        @else
+            <x-empty-state judul="Kamu belum pernah mengirim aspirasi atau saran.">
+                <x-button :href="route('warga.aspirasi.create')" variant="primary">Kirim Aspirasi Pertama</x-button>
+            </x-empty-state>
+        @endif
     @else
         <div class="space-y-4">
             @foreach ($daftarAspirasi as $aspirasi)
-                <article class="rounded-lg border border-gray-200 bg-white p-5 text-sm">
+                <article class="rounded-2xl border border-gray-200/80 bg-white p-6 text-sm shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -99,6 +90,6 @@
             @endforeach
         </div>
 
-        <div class="mt-4">{{ $daftarAspirasi->links() }}</div>
+        <x-pagination :paginator="$daftarAspirasi" />
     @endif
 @endsection

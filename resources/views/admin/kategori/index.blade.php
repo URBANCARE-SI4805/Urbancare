@@ -3,57 +3,79 @@
 @section('title', 'Kategori Masalah')
 
 @section('content')
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold text-gray-900">Kategori Masalah</h1>
-        <a href="{{ route('admin.kategori.create') }}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">+ Tambah Kategori</a>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Kategori Masalah</h1>
+            <p class="mt-0.5 text-base text-slate-500">Kelola kategori permasalahan fasilitas kota yang dapat dipilih warga saat melapor.</p>
+        </div>
+        <x-button :href="route('admin.kategori.create')">+ Tambah Kategori</x-button>
     </div>
 
-    <form method="GET" action="{{ route('admin.kategori.index') }}" class="mb-4 flex gap-2">
-        <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama kategori..."
-               class="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
-        <button type="submit" class="rounded-lg bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900">Cari</button>
+    <form method="GET" action="{{ route('admin.kategori.index') }}"
+          class="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="min-w-[220px] flex-1">
+            <label for="cari" class="sr-only">Cari nama kategori</label>
+            <input id="cari" type="text" name="cari" value="{{ $cari }}" placeholder="Cari nama kategori..."
+                   class="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none">
+        </div>
+        <x-button type="submit" size="sm">Cari</x-button>
         @if ($cari !== '')
-            <a href="{{ route('admin.kategori.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Reset</a>
+            <x-button :href="route('admin.kategori.index')" variant="neutral" size="sm">Reset</x-button>
         @endif
     </form>
 
-    <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-gray-100 text-gray-700">
-                <tr>
-                    <th class="p-3">No</th>
-                    <th class="p-3">Nama Kategori</th>
-                    <th class="p-3">Deskripsi</th>
-                    {{-- TODO: kolom "Jumlah Laporan" ditambahkan setelah model Laporan ada di main. --}}
-                    <th class="p-3 text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse ($daftarKategori as $kategori)
-                    <tr>
-                        <td class="p-3">{{ $daftarKategori->firstItem() + $loop->index }}</td>
-                        <td class="p-3 font-medium">{{ $kategori->nama_kategori }}</td>
-                        <td class="p-3 text-gray-600">{{ \Illuminate\Support\Str::limit($kategori->deskripsi, 80) ?: '-' }}</td>
-                        <td class="p-3">
-                            <div class="flex items-center justify-center gap-3">
-                                <a href="{{ route('admin.kategori.edit', $kategori) }}" class="text-brand-700 hover:underline">Ubah</a>
-                                <form method="POST" action="{{ route('admin.kategori.destroy', $kategori) }}"
-                                      onsubmit="return confirm('Hapus kategori &quot;{{ addslashes($kategori->nama_kategori) }}&quot;?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline">Hapus</button>
-                                </form>
+    @if ($daftarKategori->isEmpty())
+        <x-empty-state judul="Belum ada kategori masalah." deskripsi="{{ $cari !== '' ? 'Tidak ada kategori yang cocok dengan pencarian tersebut.' : 'Tambahkan kategori masalah pertama untuk klasifikasi laporan warga.' }}">
+            @if ($cari !== '')
+                <x-button :href="route('admin.kategori.index')" variant="neutral" size="sm">Reset</x-button>
+            @else
+                <x-button :href="route('admin.kategori.create')">+ Tambah Kategori</x-button>
+            @endif
+        </x-empty-state>
+    @else
+        {{-- Mobile Stacked Cards --}}
+        <div class="space-y-3 md:hidden">
+            @foreach ($daftarKategori as $kategori)
+                <article class="rounded-2xl border border-gray-200/80 bg-white p-4">
+                    <h3 class="text-sm font-bold text-slate-900">{{ $kategori->nama_kategori }}</h3>
+                    <p class="mt-1 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($kategori->deskripsi, 100) ?: '–' }}</p>
+                    <div class="mt-3 flex items-center justify-end gap-4 border-t border-slate-100 pt-2.5 text-xs font-semibold">
+                        <a href="{{ route('admin.kategori.edit', $kategori) }}" class="text-teal-700">Ubah</a>
+                        <button type="button"
+                                data-modal-hapus="modal-hapus-kategori"
+                                data-hapus-url="{{ route('admin.kategori.destroy', $kategori) }}"
+                                data-hapus-nama="{{ $kategori->nama_kategori }}"
+                                class="text-rose-600">Hapus</button>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        {{-- Desktop Table --}}
+        <div class="hidden md:block">
+            <x-table :headers="['No', 'Nama Kategori', 'Deskripsi', 'Aksi']">
+                @foreach ($daftarKategori as $kategori)
+                    <tr class="transition hover:bg-slate-50/70">
+                        <td class="px-4 py-3 text-slate-400 tabular-nums">{{ $daftarKategori->firstItem() + $loop->index }}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900">{{ $kategori->nama_kategori }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ \Illuminate\Support\Str::limit($kategori->deskripsi, 80) ?: '–' }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-end gap-4 text-xs font-semibold">
+                                <a href="{{ route('admin.kategori.edit', $kategori) }}" class="text-teal-700 hover:underline">Ubah</a>
+                                <button type="button"
+                                        data-modal-hapus="modal-hapus-kategori"
+                                        data-hapus-url="{{ route('admin.kategori.destroy', $kategori) }}"
+                                        data-hapus-nama="{{ $kategori->nama_kategori }}"
+                                        class="text-rose-600 hover:underline">Hapus</button>
                             </div>
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="4" class="p-6 text-center text-gray-500">Belum ada kategori masalah.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                @endforeach
+            </x-table>
+        </div>
 
-    <div class="mt-4">{{ $daftarKategori->links() }}</div>
+        <x-pagination :paginator="$daftarKategori" />
+    @endif
+
+    <x-modal-hapus id="modal-hapus-kategori" judul="Hapus Kategori Masalah" />
 @endsection

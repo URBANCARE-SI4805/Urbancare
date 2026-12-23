@@ -74,6 +74,35 @@ class LacakLaporanTest extends TestCase
             ->assertSee('Tiket Tidak Ditemukan');
     }
 
+    public function test_alamat_dan_nama_petugas_hanya_tampil_untuk_pihak_terkait(): void
+    {
+        $petugas = User::factory()->petugas()->create(['name' => 'Petugas Rahasia']);
+        $laporan = Laporan::factory()->diproses()->create([
+            'id_petugas' => $petugas->id_user,
+            'alamat_lokasi' => 'Jl. Alamat Persis No. 77',
+        ]);
+        ProgresPenanganan::factory()->create([
+            'id_laporan' => $laporan->id_laporan,
+            'id_petugas' => $petugas->id_user,
+        ]);
+        $url = route('warga.lacak', ['tiket' => $laporan->nomor_tiket]);
+
+        $this->get($url)->assertOk()
+            ->assertSee('Sudah ditugaskan')
+            ->assertDontSee('Petugas Rahasia')
+            ->assertDontSee('Jl. Alamat Persis No. 77');
+
+        $this->actingAs(User::factory()->warga()->create())->get($url)
+            ->assertDontSee('Petugas Rahasia')
+            ->assertDontSee('Jl. Alamat Persis No. 77');
+
+        foreach ([$laporan->pelapor, $petugas, User::factory()->admin()->create()] as $pengguna) {
+            $this->actingAs($pengguna)->get($url)->assertOk()
+                ->assertSee('Petugas Rahasia')
+                ->assertSee('Jl. Alamat Persis No. 77');
+        }
+    }
+
     public function test_format_tiket_tidak_valid_ditolak_dengan_pesan_bahasa_indonesia(): void
     {
         $this->from(route('warga.lacak'))

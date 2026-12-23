@@ -53,7 +53,9 @@ class PenugasanPetugasBrowserTest extends DuskTestCase
                 ->assertSee('Belum Ditugaskan')
                 ->assertSee($laporan->nomor_tiket)
                 ->assertSee($laporan->judul)
-                ->click('a[href$="/admin/penugasan/'.$laporan->id_laporan.'"]')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($laporan) {
+                    $tabel->click('a[href$="/admin/penugasan/'.$laporan->id_laporan.'"]');
+                })
                 ->waitForText('Detail Penugasan')
                 ->assertPathIs('/admin/penugasan/'.$laporan->id_laporan)
                 ->assertSee('Tugaskan Petugas')
@@ -159,8 +161,8 @@ class PenugasanPetugasBrowserTest extends DuskTestCase
             $this->masukSebagai($browser, $petugas, '/petugas/dashboard');
 
             $kartu = $browser->script(<<<'JS'
-                return Array.from(document.querySelectorAll('.sm\\:grid-cols-3 > div')).map(function (el) {
-                    return [el.querySelector('span').textContent.trim(), el.querySelector('p').textContent.trim()];
+                return Array.from(document.querySelectorAll('.sm\\:grid-cols-3 > a')).map(function (el) {
+                    return [el.querySelector('span.mt-4').textContent.trim(), el.querySelector('p').textContent.trim()];
                 });
             JS)[0];
 

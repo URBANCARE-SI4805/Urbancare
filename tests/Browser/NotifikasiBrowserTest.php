@@ -83,9 +83,12 @@ class NotifikasiBrowserTest extends DuskTestCase
 
             $this->assertTrue((bool) $notifDua->fresh()->is_dibaca);
 
-            // Hapus satu notifikasi dengan konfirmasi browser
-            $browser->press('form[action$="/notifikasi/'.$notifSatu->id_notifikasi.'"] button')
-                ->acceptDialog()
+            // Hapus satu notifikasi dengan modal konfirmasi
+            $browser->click('button[data-hapus-url$="/notifikasi/'.$notifSatu->id_notifikasi.'"]')
+                ->waitFor('#modal-hapus-notifikasi[open]')
+                ->within('#modal-hapus-notifikasi', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitUntilMissingText($notifSatu->judul)
                 ->assertSee($notifDua->judul);
 

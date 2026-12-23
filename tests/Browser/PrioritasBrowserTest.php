@@ -68,7 +68,9 @@ class PrioritasBrowserTest extends DuskTestCase
                 ->press('Cari')
                 ->waitForText($nama)
                 ->assertSeeIn('tbody', $kriteria)
-                ->click('a[href$="/admin/prioritas/'.$prioritas->id_prioritas.'/edit"]')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($prioritas) {
+                    $tabel->click('a[href$="/admin/prioritas/'.$prioritas->id_prioritas.'/edit"]');
+                })
                 ->waitForText('Ubah Prioritas')
                 ->assertInputValue('nama_prioritas', $nama)
                 ->assertInputValue('kriteria', $kriteria)
@@ -78,13 +80,16 @@ class PrioritasBrowserTest extends DuskTestCase
 
             $this->assertSame($namaBaru, $prioritas->fresh()->nama_prioritas);
 
-            // Hapus dengan konfirmasi browser
+            // Hapus dengan modal konfirmasi
             $browser->visit('/admin/prioritas?cari='.urlencode($this->penanda))
                 ->assertSee($namaBaru)
-                ->within('form[action$="/admin/prioritas/'.$prioritas->id_prioritas.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($prioritas) {
+                    $tabel->click('button[data-hapus-url$="/admin/prioritas/'.$prioritas->id_prioritas.'"]');
                 })
-                ->acceptDialog()
+                ->waitFor('#modal-hapus-prioritas[open]')
+                ->within('#modal-hapus-prioritas', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('Prioritas berhasil dihapus.')
                 ->assertDontSee($namaBaru);
 
@@ -102,10 +107,13 @@ class PrioritasBrowserTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($admin, $prioritas) {
             $this->masukSebagai($browser, $admin, '/admin/dashboard')
                 ->visit('/admin/prioritas?cari='.urlencode($prioritas->nama_prioritas))
-                ->within('form[action$="/admin/prioritas/'.$prioritas->id_prioritas.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($prioritas) {
+                    $tabel->click('button[data-hapus-url$="/admin/prioritas/'.$prioritas->id_prioritas.'"]');
                 })
-                ->dismissDialog()
+                ->waitFor('#modal-hapus-prioritas[open]')
+                ->within('#modal-hapus-prioritas', function (Browser $modal) {
+                    $modal->press('Batal');
+                })
                 ->assertPathIs('/admin/prioritas')
                 ->assertSee($prioritas->nama_prioritas)
                 ->assertDontSee('Prioritas berhasil dihapus.');

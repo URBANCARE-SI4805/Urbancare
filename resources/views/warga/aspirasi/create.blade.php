@@ -3,13 +3,13 @@
 @section('title', 'Kirim Aspirasi & Saran')
 
 @section('content')
-    <div class="mb-4">
-        <a href="{{ route('warga.aspirasi.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Aspirasi Saya</a>
-        <h1 class="mt-1 text-2xl font-bold text-gray-900">Kirim Aspirasi &amp; Saran</h1>
-        <p class="mt-0.5 text-sm text-gray-600">Sampaikan gagasan, saran, atau usulan peningkatan fasilitas kota kepada pemerintah daerah.</p>
-    </div>
-
-    <form method="POST" action="{{ route('warga.aspirasi.store') }}" class="max-w-2xl space-y-4 rounded-lg border border-gray-200 bg-white p-6">
+    <x-form-page
+        title="Kirim Aspirasi & Saran"
+        subtitle="Sampaikan gagasan, saran, atau usulan peningkatan fasilitas kota kepada pemerintah daerah."
+        :back-url="route('warga.aspirasi.index')"
+        back-label="Kembali ke Aspirasi Saya"
+    >
+        <form method="POST" action="{{ route('warga.aspirasi.store') }}" class="space-y-4">
         @csrf
 
         <div>
@@ -86,13 +86,10 @@
             @enderror
         </div>
 
-        <div class="flex flex-wrap gap-2 pt-2">
-            <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                Kirim Aspirasi
-            </button>
-            <a href="{{ route('warga.aspirasi.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                Batal
-            </a>
+        <div class="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <x-button type="submit" variant="primary">Kirim Aspirasi</x-button>
+            <x-button :href="route('warga.aspirasi.index')" variant="neutral">Batal</x-button>
         </div>
     </form>
+    </x-form-page>
 @endsection

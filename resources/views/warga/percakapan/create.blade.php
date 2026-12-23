@@ -3,13 +3,12 @@
 @section('title', 'Mulai Percakapan Bantuan')
 
 @section('content')
-    <div class="mb-6">
-        <a href="{{ route('warga.percakapan.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Chat Bantuan</a>
-        <h1 class="mt-1 text-2xl font-bold text-gray-900">Mulai Percakapan Bantuan</h1>
-        <p class="mt-0.5 text-sm text-gray-600">Sampaikan pertanyaan atau kendala Anda kepada admin UrbanCare.</p>
-    </div>
-
-    <div class="max-w-2xl rounded-xl border border-gray-200 bg-white p-6">
+    <x-form-page
+        title="Mulai Percakapan Bantuan"
+        subtitle="Sampaikan pertanyaan atau kendala Anda kepada admin UrbanCare."
+        :back-url="route('warga.percakapan.index')"
+        back-label="Kembali ke Chat Bantuan"
+    >
         <form method="POST" action="{{ route('warga.percakapan.store') }}" class="space-y-4">
             @csrf
 
@@ -46,14 +45,10 @@
                 @enderror
             </div>
 
-            <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                    Kirim Pesan
-                </button>
-                <a href="{{ route('warga.percakapan.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    Batal
-                </a>
+            <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                <x-button type="submit" variant="primary">Kirim Pesan</x-button>
+                <x-button :href="route('warga.percakapan.index')" variant="neutral">Batal</x-button>
             </div>
         </form>
-    </div>
+    </x-form-page>
 @endsection

@@ -26,7 +26,7 @@
                 </a>
             @endif
             <a href="{{ route('admin.edukasi.edit', $edukasi) }}"
-               class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+               class="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
                 Ubah
             </a>
         </div>

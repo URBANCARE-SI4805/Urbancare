@@ -56,7 +56,9 @@ class LaporanWargaBrowserTest extends DuskTestCase
 
             // Ubah judul laporan
             $judulBaru = $judul.' (diperbarui)';
-            $browser->click('a[href$="/warga/laporan/'.$laporan->id_laporan.'/edit"]')
+            $browser->within('.hidden.md\\:block', function (Browser $tabel) use ($laporan) {
+                    $tabel->click('a[href$="/warga/laporan/'.$laporan->id_laporan.'/edit"]');
+                })
                 ->waitForText('Simpan Perubahan')
                 ->assertInputValue('judul', $judul)
                 ->type('judul', $judulBaru)
@@ -66,9 +68,14 @@ class LaporanWargaBrowserTest extends DuskTestCase
 
             $this->assertSame($judulBaru, $laporan->fresh()->judul);
 
-            // Hapus laporan dengan konfirmasi
-            $browser->press('form[action$="/warga/laporan/'.$laporan->id_laporan.'"] button')
-                ->acceptDialog()
+            // Hapus laporan dengan modal konfirmasi
+            $browser->within('.hidden.md\\:block', function (Browser $tabel) use ($laporan) {
+                    $tabel->click('button[data-hapus-url$="/warga/laporan/'.$laporan->id_laporan.'"]');
+                })
+                ->waitFor('#modal-hapus-laporan-warga[open]')
+                ->within('#modal-hapus-laporan-warga', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('berhasil dihapus')
                 ->assertDontSee($judulBaru);
 

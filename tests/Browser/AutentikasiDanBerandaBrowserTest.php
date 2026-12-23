@@ -48,6 +48,8 @@ class AutentikasiDanBerandaBrowserTest extends DuskTestCase
                 ->waitForText('Akun berhasil dibuat. Selamat datang di UrbanCare!')
                 ->assertPathIs('/')
                 ->assertSee('Halo, '.$nama)
+                ->click('[data-dropdown-trigger]')
+                ->waitFor('#nav-dropdown-profil-warga')
                 ->assertSee('Keluar');
         });
 
@@ -169,6 +171,8 @@ class AutentikasiDanBerandaBrowserTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($warga, $kategori) {
             $this->masukSebagai($browser, $warga, '/')
                 ->assertSee('Halo, '.$warga->name)
+                ->click('[data-dropdown-trigger]')
+                ->waitFor('#nav-dropdown-profil-warga')
                 ->press('Keluar')
                 ->waitForLocation('/')
                 ->assertGuest()

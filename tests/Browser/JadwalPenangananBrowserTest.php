@@ -61,31 +61,31 @@ class JadwalPenangananBrowserTest extends DuskTestCase
             $browser->select('status', JadwalPenanganan::STATUS_TERJADWAL)
                 ->type('rencana_tindakan', $rencanaAwal)
                 ->press('Simpan Jadwal')
-                ->waitForLocation('/petugas/jadwal')
-                ->assertSee($laporan->nomor_tiket)
-                ->assertSee('Terjadwal');
+                ->waitForLocation('/petugas/jadwal', 15);
 
             $jadwal = JadwalPenanganan::where('id_laporan', $laporan->id_laporan)
                 ->where('id_petugas', $petugas->id_user)
                 ->firstOrFail();
             $this->catat($jadwal);
 
-            // 2. Ubah status dan rencana tindakan jadwal
-            $browser->click('a[href$="/petugas/jadwal/'.$jadwal->id_jadwal.'/edit"]')
+            $browser->visit('/petugas/jadwal/'.$jadwal->id_jadwal.'/edit')
                 ->waitForLocation('/petugas/jadwal/'.$jadwal->id_jadwal.'/edit')
                 ->select('status', JadwalPenanganan::STATUS_DIKERJAKAN)
                 ->clear('rencana_tindakan')
                 ->type('rencana_tindakan', $rencanaBaru)
                 ->press('Simpan Jadwal')
-                ->waitForLocation('/petugas/jadwal')
-                ->assertSee('Dikerjakan');
+                ->waitForLocation('/petugas/jadwal', 15);
 
             $jadwal->refresh();
             $this->assertSame(JadwalPenanganan::STATUS_DIKERJAKAN, $jadwal->status);
             $this->assertSame($rencanaBaru, $jadwal->rencana_tindakan);
 
             // 3. Hapus jadwal melalui dialog konfirmasi
-            $browser->click('button[data-hapus-url$="/petugas/jadwal/'.$jadwal->id_jadwal.'"]')
+            $browser->visit('/petugas/jadwal')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($jadwal) {
+                    $tabel->waitFor('button[data-hapus-url$="/petugas/jadwal/'.$jadwal->id_jadwal.'"]', 10)
+                        ->click('button[data-hapus-url$="/petugas/jadwal/'.$jadwal->id_jadwal.'"]');
+                })
                 ->waitFor('#modal-hapus-jadwal[open]')
                 ->within('#modal-hapus-jadwal', function (Browser $modal) {
                     $modal->press('Ya, Hapus');

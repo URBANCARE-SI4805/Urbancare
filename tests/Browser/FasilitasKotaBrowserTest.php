@@ -76,7 +76,9 @@ class FasilitasKotaBrowserTest extends DuskTestCase
                 ->assertSeeIn('tbody', $master['kelurahan']->nama_wilayah)
                 ->assertSeeIn('tbody', $master['kecamatan']->nama_wilayah)
                 // Form ubah memuat ulang kecamatan & kelurahan terpilih
-                ->click('a[href$="/admin/fasilitas/'.$fasilitas->id_fasilitas.'/edit"]')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($fasilitas) {
+                    $tabel->click('a[href$="/admin/fasilitas/'.$fasilitas->id_fasilitas.'/edit"]');
+                })
                 ->waitForText('Ubah Fasilitas Kota')
                 ->assertSelected('id_kecamatan', (string) $master['kecamatan']->id_wilayah)
                 ->waitFor('#id_wilayah option[value="'.$master['kelurahan']->id_wilayah.'"]')
@@ -88,12 +90,15 @@ class FasilitasKotaBrowserTest extends DuskTestCase
 
             $this->assertSame('Jl. Merdeka No. 10', $fasilitas->fresh()->alamat);
 
-            // Hapus dengan konfirmasi browser
+            // Hapus dengan modal konfirmasi
             $browser->visit('/admin/fasilitas?cari='.urlencode($this->penanda))
-                ->within('form[action$="/admin/fasilitas/'.$fasilitas->id_fasilitas.'"]', function (Browser $form) {
-                    $form->press('Hapus');
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($fasilitas) {
+                    $tabel->click('button[data-hapus-url$="/admin/fasilitas/'.$fasilitas->id_fasilitas.'"]');
                 })
-                ->acceptDialog()
+                ->waitFor('#modal-hapus-fasilitas[open]')
+                ->within('#modal-hapus-fasilitas', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('Fasilitas kota berhasil dihapus.')
                 ->assertDontSee($nama);
 
