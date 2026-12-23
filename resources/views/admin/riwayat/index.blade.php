@@ -114,7 +114,7 @@
                                         <span class="text-slate-400">Laporan tidak tersedia</span>
                                     @endif
                                 </td>
-                                <td class="whitespace-nowrap px-4 py-4"><x-badge-status :status="$riwayat->status?->nama_status ?? '-'" /></td>
+                                <td class="whitespace-nowrap px-4 py-4"><x-status-badge :status="$riwayat->status?->nama_status ?? '-'" /></td>
                                 <td class="px-4 py-4">
                                     <div class="font-medium text-slate-900">{{ $riwayat->user?->name ?? '-' }}</div>
                                     <div class="text-xs text-slate-500">{{ $riwayat->labelPeranPelaku() }}</div>

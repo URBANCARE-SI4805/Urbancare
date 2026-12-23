@@ -267,9 +267,9 @@ class KelolaLaporanWargaTest extends TestCase
             ->get(route('warga.laporan.index'))
             ->assertOk()
             ->assertSee(route('warga.laporan.edit', $menunggu), false)
-            ->assertSee('action="'.route('warga.laporan.destroy', $menunggu).'"', false)
+            ->assertSee('data-hapus-url="'.route('warga.laporan.destroy', $menunggu).'"', false)
             ->assertDontSee(route('warga.laporan.edit', $diverifikasi), false)
-            ->assertDontSee('action="'.route('warga.laporan.destroy', $diverifikasi).'"', false);
+            ->assertDontSee('data-hapus-url="'.route('warga.laporan.destroy', $diverifikasi).'"', false);
     }
 
     public function test_admin_petugas_dan_tamu_tidak_bisa_mengakses(): void

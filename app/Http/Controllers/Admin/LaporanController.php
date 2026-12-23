@@ -135,7 +135,7 @@ class LaporanController extends Controller
      */
     public static function formatBarisCsv(Laporan $laporan): array
     {
-        return [
+        return array_map(self::amankanSelCsv(...), [
             $laporan->nomor_tiket,
             $laporan->created_at?->format('Y-m-d H:i') ?? '-',
             $laporan->judul,
@@ -149,7 +149,15 @@ class LaporanController extends Controller
             $laporan->petugas?->name ?? '-',
             $laporan->status?->nama_status ?? '-',
             $laporan->alasan_penolakan ?? '-',
-        ];
+        ]);
+    }
+
+    /**
+     * Mencegah isian pengguna dijalankan sebagai rumus saat CSV dibuka di aplikasi spreadsheet.
+     */
+    private static function amankanSelCsv(string $nilai): string
+    {
+        return $nilai !== '-' && preg_match('/^\s*[=+\-@\t\r]/', $nilai) === 1 ? "'".$nilai : $nilai;
     }
 
     private function ambilFilter(

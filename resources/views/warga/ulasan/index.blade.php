@@ -31,7 +31,7 @@
                         <div class="p-5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <span class="font-mono text-xs font-semibold tabular-nums text-teal-700">{{ $laporan->nomor_tiket }}</span>
-                                <x-badge-status status="Selesai" />
+                                <x-status-badge status="Selesai" />
                             </div>
                             <h3 class="mt-2 font-bold text-slate-900">{{ $laporan->judul }}</h3>
                             <p class="mt-1 text-xs text-slate-500">

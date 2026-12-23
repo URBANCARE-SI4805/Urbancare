@@ -51,4 +51,18 @@ class RekapLaporanCsvUnitTest extends TestCase
         $this->assertSame('-', $baris[10]); // Petugas belum ditugaskan
         $this->assertSame('Menunggu Verifikasi', $baris[11]);
     }
+
+    public function test_isian_yang_menyerupai_rumus_dinetralkan(): void
+    {
+        $laporan = Laporan::factory()->create([
+            'judul' => '=HYPERLINK("http://contoh.test")',
+            'alamat_lokasi' => '+62 Jalan Uji',
+        ]);
+
+        $baris = LaporanController::formatBarisCsv($laporan);
+
+        $this->assertSame('\'=HYPERLINK("http://contoh.test")', $baris[2]);
+        $this->assertSame("'+62 Jalan Uji", $baris[6]);
+        $this->assertSame('-', $baris[8]);
+    }
 }

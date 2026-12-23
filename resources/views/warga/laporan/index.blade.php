@@ -50,7 +50,7 @@
                 <article class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                     <div class="flex items-center justify-between gap-2">
                         <span class="font-mono text-xs font-semibold tabular-nums text-teal-700">{{ $laporan->nomor_tiket }}</span>
-                        <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                        <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                     </div>
                     <h2 class="mt-1.5 text-sm font-bold text-slate-900">
                         @if (\Illuminate\Support\Facades\Route::has('warga.laporan.show'))
@@ -119,7 +119,7 @@
                             <td class="px-4 py-3.5 text-slate-700">{{ $laporan->kategori?->nama_kategori ?? '–' }}</td>
                             <td class="px-4 py-3.5 text-slate-700">{{ $laporan->wilayah?->nama_wilayah ?? '–' }}</td>
                             <td class="whitespace-nowrap px-4 py-3.5">
-                                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                                <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                                 @if (($laporan->progres_penanganan_count ?? 0) > 0)
                                     <p class="mt-1 text-xs text-slate-500">{{ $laporan->progres_penanganan_count }} pembaruan progres</p>
                                 @endif

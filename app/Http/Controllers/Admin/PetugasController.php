@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePetugasRequest;
+use App\Http\Requests\UpdatePetugasRequest;
+use App\Models\InspeksiFasilitas;
+use App\Models\JadwalPenanganan;
 use App\Models\Laporan;
+use App\Models\ProgresPenanganan;
+use App\Models\RiwayatLaporan;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class PetugasController extends Controller
@@ -42,14 +47,9 @@ class PetugasController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StorePetugasRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'no_hp' => ['required', 'string', 'max:30'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ]);
+        $data = $request->validated();
 
         User::create([
             'name' => $data['name'],
@@ -73,16 +73,11 @@ class PetugasController extends Controller
         ]);
     }
 
-    public function update(Request $request, User $petugas): RedirectResponse
+    public function update(UpdatePetugasRequest $request, User $petugas): RedirectResponse
     {
         abort_unless($petugas->isPetugas(), 404);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:150', Rule::unique('users', 'email')->ignore($petugas->id_user, 'id_user')],
-            'no_hp' => ['required', 'string', 'max:30'],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ]);
+        $data = $request->validated();
 
         $atribut = [
             'name' => $data['name'],
@@ -105,10 +100,10 @@ class PetugasController extends Controller
     {
         abort_unless($petugas->isPetugas(), 404);
 
-        if (Laporan::where('id_petugas', $petugas->id_user)->exists()) {
+        if ($this->masihDipakai($petugas)) {
             return redirect()
                 ->route('admin.petugas.index')
-                ->with('gagal', 'Akun petugas tidak dapat dihapus karena masih terkait dengan data laporan.');
+                ->with('gagal', 'Akun petugas tidak dapat dihapus karena masih terkait dengan data laporan, jadwal, inspeksi, atau riwayat penanganan.');
         }
 
         $petugas->delete();
@@ -116,5 +111,19 @@ class PetugasController extends Controller
         return redirect()
             ->route('admin.petugas.index')
             ->with('sukses', 'Akun petugas berhasil dihapus.');
+    }
+
+    /**
+     * Data penanganan harus tetap tercatat, sehingga petugas yang pernah bekerja tidak boleh dihapus.
+     */
+    private function masihDipakai(User $petugas): bool
+    {
+        $id = $petugas->id_user;
+
+        return Laporan::where('id_petugas', $id)->exists()
+            || JadwalPenanganan::where('id_petugas', $id)->exists()
+            || InspeksiFasilitas::where('id_petugas', $id)->exists()
+            || ProgresPenanganan::where('id_petugas', $id)->exists()
+            || RiwayatLaporan::where('id_user', $id)->exists();
     }
 }

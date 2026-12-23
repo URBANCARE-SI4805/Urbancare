@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LacakLaporanRequest;
 use App\Models\Laporan;
 use App\Models\StatusLaporan;
+use App\Models\User;
 
 class LacakLaporanController extends Controller
 {
@@ -65,8 +66,23 @@ class LacakLaporanController extends Controller
             'tiket' => $tiket,
             'sudahMencari' => $sudahMencari,
             'laporan' => $laporan,
+            'bolehLihatDetail' => $laporan !== null && $this->bolehLihatDetail($pengguna, $laporan),
             'tahapanStatus' => $tahapanStatus,
             'laporanTerbaruWarga' => $laporanTerbaruWarga,
         ]);
+    }
+
+    /**
+     * Nomor tiket berurutan sehingga mudah ditebak. Alamat persis dan nama petugas
+     * hanya ditampilkan kepada pelapor, admin, dan petugas yang ditugaskan.
+     */
+    private function bolehLihatDetail(?User $pengguna, Laporan $laporan): bool
+    {
+        if ($pengguna === null) {
+            return false;
+        }
+
+        return $pengguna->isAdmin()
+            || in_array((int) $pengguna->id_user, [(int) $laporan->id_pelapor, (int) $laporan->id_petugas], true);
     }
 }

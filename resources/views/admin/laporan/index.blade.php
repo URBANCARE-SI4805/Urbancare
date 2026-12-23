@@ -148,7 +148,7 @@
                 <article class="rounded-2xl border border-gray-200/80 bg-white p-4">
                     <div class="flex items-start justify-between gap-2">
                         <a href="{{ route('admin.laporan.show', $laporan) }}" class="font-mono text-xs font-bold text-teal-700">{{ $laporan->nomor_tiket }}</a>
-                        <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                        <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                     </div>
                     <h3 class="mt-1 text-sm font-semibold text-slate-900">{{ $laporan->judul }}</h3>
                     <p class="mt-0.5 text-xs text-slate-500">{{ $laporan->kategori?->nama_kategori ?? '-' }} &middot; {{ $laporan->wilayah?->nama_wilayah ?? '-' }}</p>
@@ -160,7 +160,7 @@
             @endforeach
         </div>
 
-        {{-- Desktop: Compact Sticky-Header Table (x-table + x-badge-status) --}}
+        {{-- Desktop: Compact Sticky-Header Table (x-table + x-status-badge) --}}
         <div class="hidden md:block">
             <x-table :headers="['No', 'Tiket & Judul', 'Kategori & Wilayah', 'Pelapor / Petugas', 'Prioritas', 'Status', 'Tanggal', 'Aksi']">
                 @foreach ($daftarLaporan as $laporan)
@@ -197,7 +197,7 @@
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-4 py-2.5">
-                            <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                            <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                         </td>
                         <td class="whitespace-nowrap px-4 py-2.5 text-xs tabular-nums text-slate-500">
                             {{ $laporan->created_at?->format('d-m-Y') ?? '–' }}

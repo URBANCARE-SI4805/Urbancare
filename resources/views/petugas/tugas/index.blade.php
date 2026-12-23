@@ -68,7 +68,7 @@
             <article class="rounded-2xl border border-slate-200 bg-white p-4">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-mono text-xs font-bold text-teal-700">{{ $laporan->nomor_tiket }}</span>
-                    <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                    <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                 </div>
                 <h3 class="mt-1.5 text-sm font-semibold text-slate-900">
                     <a href="{{ route('petugas.tugas.show', $laporan) }}" class="hover:text-teal-700">{{ $laporan->judul }}</a>
@@ -146,7 +146,7 @@
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-4 py-3.5">
-                            <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                            <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                         </td>
                         <td class="whitespace-nowrap px-4 py-3.5 text-xs text-slate-500">{{ $laporan->updated_at?->diffForHumans() ?? '–' }}</td>
                         <td class="whitespace-nowrap px-4 py-3.5">

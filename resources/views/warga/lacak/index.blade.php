@@ -69,7 +69,7 @@
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="font-mono text-sm font-semibold text-brand-700">{{ $laporan->nomor_tiket }}</span>
-                        <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                        <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                     </div>
                     <h2 class="mt-2 text-xl font-bold text-gray-900">{{ $laporan->judul }}</h2>
                     <p class="mt-0.5 text-xs text-gray-500">
@@ -144,11 +144,11 @@
                 </div>
                 <div>
                     <dt class="text-gray-500">Petugas Lapangan</dt>
-                    <dd class="font-medium text-gray-900">{{ $laporan->petugas?->name ?? 'Belum ditugaskan' }}</dd>
+                    <dd class="font-medium text-gray-900">{{ $laporan->petugas === null ? 'Belum ditugaskan' : ($bolehLihatDetail ? $laporan->petugas->name : 'Sudah ditugaskan') }}</dd>
                 </div>
                 <div>
                     <dt class="text-gray-500">Alamat Lokasi</dt>
-                    <dd class="font-medium text-gray-900">{{ $laporan->alamat_lokasi }}</dd>
+                    <dd class="font-medium text-gray-900">{{ $bolehLihatDetail ? $laporan->alamat_lokasi : 'Hanya ditampilkan kepada pelapor' }}</dd>
                 </div>
             </dl>
 
@@ -162,10 +162,10 @@
                         @foreach ($laporan->progresPenanganan as $progres)
                             <li class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <x-badge-status :status="$progres->status?->nama_status ?? '-'" />
+                                    <x-status-badge :status="$progres->status?->nama_status ?? '-'" />
                                     <span class="text-xs text-gray-500">
                                         {{ $progres->created_at?->format('d M Y H:i') ?? '-' }}
-                                        @if ($progres->petugas)
+                                        @if ($bolehLihatDetail && $progres->petugas)
                                             &middot; {{ $progres->petugas->name }}
                                         @endif
                                     </span>
@@ -208,7 +208,7 @@
                             <span class="mx-1 text-gray-300">&bull;</span>
                             <span class="font-medium text-gray-900">{{ $item->judul }}</span>
                         </div>
-                        <x-badge-status :status="$item->status?->nama_status ?? '-'" />
+                        <x-status-badge :status="$item->status?->nama_status ?? '-'" />
                     </div>
                 @endforeach
             </div>

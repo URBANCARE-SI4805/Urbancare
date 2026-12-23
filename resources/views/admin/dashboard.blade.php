@@ -7,7 +7,7 @@
         $totalLap = max(1, (int) ($ringkasanLaporan['total'] ?? 0));
         $pctMenunggu = (int) round((($ringkasanLaporan['menunggu_verifikasi'] ?? 0) / $totalLap) * 100);
         $pctBerjalan = (int) round((($ringkasanLaporan['dalam_penanganan'] ?? 0) / $totalLap) * 100);
-        $pctSelesai = max(0, 100 - $pctMenunggu - $pctBerjalan);
+        $pctSelesai = (int) round((($ringkasanLaporan['selesai'] ?? 0) / $totalLap) * 100);
 
         $totalProg = max(1, (int) ($ringkasanProgram['total'] ?? 0));
         $pctRealisasiProg = (int) round((($ringkasanProgram['selesai'] ?? 0) / $totalProg) * 100);
@@ -173,13 +173,39 @@
                     </div>
                 </section>
             @endif
+
+            {{-- Program Pemeliharaan Terdekat --}}
+            <section class="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-6 py-4">
+                    <h2 class="text-base font-bold text-slate-900">Program Pemeliharaan</h2>
+                    <a href="{{ route('admin.program.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                        Semua Program &nearr;
+                    </a>
+                </div>
+
+                @if ($programTerbaru->isEmpty())
+                    <p class="p-10 text-center text-sm text-slate-500">Belum ada program pemeliharaan.</p>
+                @else
+                    <ul class="divide-y divide-slate-100">
+                        @foreach ($programTerbaru as $program)
+                            <li class="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
+                                <div class="min-w-0">
+                                    <a href="{{ route('admin.program.show', $program) }}" class="text-sm font-semibold text-slate-900 hover:text-teal-700 hover:underline">{{ $program->nama_program }}</a>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ $program->unit?->nama_unit ?? '-' }} &middot; <span class="tabular-nums">{{ $program->tanggal_mulai?->format('d-m-Y') ?? '-' }}</span></p>
+                                </div>
+                                <x-status-badge :status="$program->status" />
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
         </div>
 
         {{-- Sticky Right Panel (3 cols) --}}
         <aside class="min-w-0 space-y-6 xl:sticky xl:top-24 xl:col-span-3 xl:self-start">
-            {{-- Kepatuhan Penanganan --}}
+            {{-- Statistik Laporan Warga --}}
             <section class="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-                <h2 class="text-base font-bold text-slate-900">Kepatuhan Penanganan</h2>
+                <h2 class="text-base font-bold text-slate-900">Statistik Laporan Warga</h2>
 
                 <div class="mt-4">
                     <div class="mb-1.5 flex items-center justify-between text-xs font-semibold tabular-nums text-slate-600">

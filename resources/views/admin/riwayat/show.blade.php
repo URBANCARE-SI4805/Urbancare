@@ -9,7 +9,7 @@
             <h1 class="mt-1 text-2xl font-bold text-gray-900">Timeline Riwayat Laporan</h1>
             <div class="mt-2 flex flex-wrap items-center gap-2">
                 <span class="font-mono text-sm font-semibold text-teal-700 tabular-nums">{{ $laporan->nomor_tiket }}</span>
-                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
             </div>
         </div>
     </div>
@@ -68,7 +68,7 @@
                             <span class="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-white bg-brand-700"></span>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <x-badge-status :status="$riwayat->status?->nama_status ?? '-'" />
+                                    <x-status-badge :status="$riwayat->status?->nama_status ?? '-'" />
                                     <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ \App\Models\RiwayatLaporan::warnaPeran($riwayat->user?->role) }}">
                                         {{ $riwayat->labelPeranPelaku() }}
                                     </span>

@@ -21,7 +21,7 @@
             <div class="mt-1.5 flex flex-wrap items-center gap-2.5">
                 <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Pelacakan Laporan</h1>
                 <span class="font-mono text-sm font-semibold tabular-nums text-slate-500">{{ $laporan->nomor_tiket }}</span>
-                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                 @if ($namaPrioritas)
                     <span class="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $warnaPrioritas }}">
                         Prioritas {{ $namaPrioritas }}
@@ -171,7 +171,7 @@
                             <article class="rounded-lg border border-gray-200 p-4 text-sm">
                                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <x-badge-status :status="$progres->status?->nama_status ?? '-'" />
+                                        <x-status-badge :status="$progres->status?->nama_status ?? '-'" />
                                         <span class="font-medium text-gray-900">{{ $progres->petugas?->name ?? 'Petugas' }}</span>
                                         @if ($laporan->unit)
                                             <span class="text-xs text-gray-500">&middot; {{ $laporan->unit->nama_unit }}</span>
@@ -247,7 +247,7 @@
                     <div>
                         <dt class="text-gray-500">Status Terkini</dt>
                         <dd class="mt-1">
-                            <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                            <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                         </dd>
                     </div>
                     <div>

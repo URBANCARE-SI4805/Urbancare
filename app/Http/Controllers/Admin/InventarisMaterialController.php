@@ -20,7 +20,7 @@ class InventarisMaterialController extends Controller
         $daftarMaterial = InventarisMaterial::query()
             ->filter($cari, $statusStok, $hanyaMenipis)
             ->orderBy('nama_material')
-            ->paginate(15)
+            ->paginate(10)
             ->withQueryString();
 
         $ringkasanStok = [

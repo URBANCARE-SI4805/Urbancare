@@ -38,7 +38,7 @@
             @foreach ($daftarPrioritas as $prioritas)
                 <article class="rounded-2xl border border-gray-200/80 bg-white p-4">
                     <h3 class="text-sm font-bold text-slate-900">{{ $prioritas->nama_prioritas }}</h3>
-                    <p class="mt-1 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($prioritas->kriteria, 100) ?: '–' }}</p>
+                    <p class="mt-1 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($prioritas->kriteria, 80) ?: '–' }}</p>
                     <div class="mt-3 flex items-center justify-end gap-4 border-t border-slate-100 pt-2.5 text-xs font-semibold">
                         <a href="{{ route('admin.prioritas.edit', $prioritas) }}" class="text-teal-700">Ubah</a>
                         <button type="button"

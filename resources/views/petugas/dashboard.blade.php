@@ -158,7 +158,7 @@
                                 @endif
                             </td>
                             <td class="p-3">
-                                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
+                                <x-status-badge :status="$laporan->status?->nama_status ?? '-'" />
                             </td>
                             <td class="whitespace-nowrap p-3 text-gray-600">{{ $laporan->updated_at?->diffForHumans() ?? '-' }}</td>
                             @if ($tautanTugasTersedia)
