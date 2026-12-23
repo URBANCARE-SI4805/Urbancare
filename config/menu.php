@@ -19,6 +19,7 @@ return [
         ['label' => 'Fasilitas Kota', 'route' => 'admin.fasilitas.index'],
         ['label' => 'Unit Penanganan', 'route' => 'admin.unit.index'],
         ['label' => 'Inventaris Material', 'route' => 'admin.inventaris.index'],
+        ['label' => 'Petugas Lapangan', 'route' => 'admin.petugas.index'],
         ['label' => 'Program Pemeliharaan', 'route' => 'admin.program.index'],
         ['label' => 'Konten Edukasi', 'route' => 'admin.edukasi.index'],
         ['label' => 'Ulasan Penanganan', 'route' => 'admin.ulasan.index'],

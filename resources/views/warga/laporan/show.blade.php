@@ -15,17 +15,15 @@
         };
     @endphp
 
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-            <a href="{{ route('warga.laporan.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Laporan Saya</a>
-            <h1 class="mt-1 text-2xl font-bold text-gray-900">Pelacakan Laporan</h1>
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-                <span class="font-mono text-sm text-gray-600">{{ $laporan->nomor_tiket }}</span>
-                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ \App\Models\StatusLaporan::warna($statusSekarang) }}">
-                    {{ $laporan->status?->nama_status ?? '-' }}
-                </span>
+            <a href="{{ route('warga.laporan.index') }}" class="text-sm font-medium text-teal-700 hover:underline">&larr; Kembali ke Laporan Saya</a>
+            <div class="mt-1.5 flex flex-wrap items-center gap-2.5">
+                <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Pelacakan Laporan</h1>
+                <span class="font-mono text-sm font-semibold tabular-nums text-slate-500">{{ $laporan->nomor_tiket }}</span>
+                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
                 @if ($namaPrioritas)
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $warnaPrioritas }}">
+                    <span class="whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $warnaPrioritas }}">
                         Prioritas {{ $namaPrioritas }}
                     </span>
                 @endif
@@ -33,15 +31,12 @@
         </div>
 
         @if ($laporan->bisaDiubahWarga() && \Illuminate\Support\Facades\Route::has('warga.laporan.edit'))
-            <a href="{{ route('warga.laporan.edit', $laporan) }}"
-               class="rounded-lg border border-brand-600 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-50">
-                Ubah Laporan
-            </a>
+            <x-button :href="route('warga.laporan.edit', $laporan)" variant="neutral">Ubah Laporan</x-button>
         @endif
     </div>
 
     {{-- Alur tahapan status laporan --}}
-    <section class="mb-6 rounded-lg border border-gray-200 bg-white p-5">
+    <section class="mb-6 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <h2 class="text-base font-semibold text-gray-900">Status &amp; Alur Penanganan</h2>
 
         @if ($ditolak)
@@ -61,7 +56,7 @@
                     @endphp
                     <li class="rounded-lg border p-3 text-sm {{ $aktif ? 'border-brand-600 bg-brand-50' : ($selesai ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50') }}">
                         <div class="flex items-center gap-2">
-                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $aktif ? 'bg-brand-600 text-white' : ($selesai ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600') }}">
+                            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold {{ $aktif ? 'bg-brand-700 text-white' : ($selesai ? 'bg-green-600 text-white' : 'bg-gray-200 text-gray-600') }}">
                                 {{ $index + 1 }}
                             </span>
                             <span class="text-xs font-medium {{ $aktif ? 'text-brand-800' : ($selesai ? 'text-green-800' : 'text-gray-500') }}">
@@ -87,57 +82,67 @@
         {{-- Kolom kiri: detail laporan & riwayat progres --}}
         <div class="space-y-6 lg:col-span-2">
             {{-- Ringkasan detail laporan --}}
-            <section class="space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+            <section class="space-y-5 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
                 <div>
-                    <h2 class="text-xl font-semibold text-gray-900">{{ $laporan->judul }}</h2>
-                    <p class="mt-1 text-xs text-gray-500">
-                        Dilaporkan pada {{ $laporan->created_at?->format('d M Y H:i') ?? '-' }}
+                    <h2 class="text-xl font-bold text-slate-900">{{ $laporan->judul }}</h2>
+                    <p class="mt-1 text-xs tabular-nums text-slate-400">
+                        Dilaporkan pada {{ $laporan->created_at?->format('d M Y H:i') ?? '–' }}
                     </p>
                 </div>
 
-                <dl class="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                <dl class="grid gap-x-6 gap-y-4 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                     <div>
-                        <dt class="text-gray-500">Kategori Masalah</dt>
-                        <dd class="font-medium text-gray-900">{{ $laporan->kategori?->nama_kategori ?? '-' }}</dd>
+                        <dt class="text-xs font-medium text-slate-400">Kategori Masalah</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-900">{{ $laporan->kategori?->nama_kategori ?? '–' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">Fasilitas Kota</dt>
-                        <dd class="font-medium text-gray-900">{{ $laporan->fasilitas?->nama_fasilitas ?? '-' }}</dd>
+                        <dt class="text-xs font-medium text-slate-400">Fasilitas Kota</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-900">{{ $laporan->fasilitas?->nama_fasilitas ?? '–' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">Kelurahan</dt>
-                        <dd class="font-medium text-gray-900">{{ $laporan->wilayah?->nama_wilayah ?? '-' }}</dd>
+                        <dt class="text-xs font-medium text-slate-400">Kelurahan</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-900">{{ $laporan->wilayah?->nama_wilayah ?? '–' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-gray-500">Kecamatan</dt>
-                        <dd class="font-medium text-gray-900">{{ $laporan->wilayah?->induk?->nama_wilayah ?? '-' }}</dd>
+                        <dt class="text-xs font-medium text-slate-400">Kecamatan</dt>
+                        <dd class="mt-0.5 font-semibold text-slate-900">{{ $laporan->wilayah?->induk?->nama_wilayah ?? '–' }}</dd>
                     </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-gray-500">Alamat Lokasi</dt>
-                        <dd class="font-medium text-gray-900">{{ $laporan->alamat_lokasi }}</dd>
+                    <div class="sm:col-span-2 lg:col-span-4">
+                        <dt class="text-xs font-medium text-slate-400">Alamat Lokasi</dt>
+                        <dd class="mt-0.5 font-medium text-slate-800">{{ $laporan->alamat_lokasi }}</dd>
                     </div>
                     @if ($laporan->latitude !== null && $laporan->longitude !== null)
-                        <div class="sm:col-span-2">
-                            <dt class="text-gray-500">Koordinat</dt>
-                            <dd class="font-medium text-gray-900">
+                        <div class="sm:col-span-2 lg:col-span-4">
+                            <dt class="text-xs font-medium text-slate-400">Koordinat</dt>
+                            <dd class="mt-0.5 font-medium tabular-nums text-slate-800">
                                 {{ $laporan->latitude }}, {{ $laporan->longitude }}
                                 &middot;
                                 <a href="https://www.google.com/maps?q={{ $laporan->latitude }},{{ $laporan->longitude }}"
-                                   target="_blank" rel="noopener" class="text-brand-700 hover:underline">Buka di Google Maps</a>
+                                   target="_blank" rel="noopener" class="font-semibold text-teal-700 hover:underline">Buka di Google Maps</a>
                             </dd>
                         </div>
                     @endif
                 </dl>
 
-                <div class="text-sm">
-                    <div class="text-gray-500">Deskripsi Laporan</div>
-                    <p class="mt-1 whitespace-pre-line text-gray-900">{{ $laporan->deskripsi }}</p>
+                <div class="border-t border-slate-100 pt-4 text-sm">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Deskripsi Laporan</div>
+                    <p class="mt-2 max-w-[75ch] whitespace-pre-line leading-relaxed text-slate-800">{{ $laporan->deskripsi }}</p>
                 </div>
 
-                <div class="text-sm">
-                    <div class="mb-2 text-gray-500">Foto Bukti Kerusakan Awal</div>
+                <div class="border-t border-slate-100 pt-4 text-sm">
+                    <div class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">Foto Bukti Kerusakan Awal</div>
                     @if ($laporan->fotoKerusakan->isEmpty())
-                        <p class="text-gray-500">Tidak ada foto kerusakan yang dilampirkan.</p>
+                        <div class="flex items-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-3.5 text-sm text-slate-500">
+                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400 ring-1 ring-slate-200">
+                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                                </svg>
+                            </span>
+                            <div>
+                                <div class="font-medium text-slate-700">Tidak ada foto kerusakan yang dilampirkan</div>
+                                <div class="text-xs text-slate-400">Laporan ini dikirim tanpa lampiran foto awal.</div>
+                            </div>
+                        </div>
                     @else
                         <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                             @foreach ($laporan->fotoKerusakan as $foto)
@@ -166,9 +171,7 @@
                             <article class="rounded-lg border border-gray-200 p-4 text-sm">
                                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Models\StatusLaporan::warna((int) $progres->id_status) }}">
-                                            {{ $progres->status?->nama_status ?? '-' }}
-                                        </span>
+                                        <x-badge-status :status="$progres->status?->nama_status ?? '-'" />
                                         <span class="font-medium text-gray-900">{{ $progres->petugas?->name ?? 'Petugas' }}</span>
                                         @if ($laporan->unit)
                                             <span class="text-xs text-gray-500">&middot; {{ $laporan->unit->nama_unit }}</span>
@@ -244,9 +247,7 @@
                     <div>
                         <dt class="text-gray-500">Status Terkini</dt>
                         <dd class="mt-1">
-                            <span class="inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Models\StatusLaporan::warna($statusSekarang) }}">
-                                {{ $laporan->status?->nama_status ?? '-' }}
-                            </span>
+                            <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
                         </dd>
                     </div>
                     <div>

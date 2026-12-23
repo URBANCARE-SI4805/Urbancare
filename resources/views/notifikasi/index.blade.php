@@ -14,44 +14,44 @@
         @if ($ringkasan['belum_dibaca'] > 0)
             <form method="POST" action="{{ route('notifikasi.baca-semua') }}">
                 @csrf
-                <button type="submit" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                    Tandai Semua Dibaca ({{ $ringkasan['belum_dibaca'] }})
-                </button>
+                <x-button type="submit" class="font-semibold">Tandai Semua Dibaca ({{ $ringkasan['belum_dibaca'] }})</x-button>
             </form>
         @endif
     </div>
 
-    <div class="mb-6 grid gap-4 sm:grid-cols-3">
-        <div class="rounded-lg border border-gray-200 bg-white p-4">
-            <div class="text-xs font-medium text-gray-500">Total Notifikasi</div>
-            <div class="mt-2 text-2xl font-bold text-gray-900">{{ $ringkasan['total'] }}</div>
+    <div class="mb-5 grid divide-y divide-slate-100 overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div class="px-5 py-3.5">
+            <div class="text-xs font-medium text-slate-500">Total Notifikasi</div>
+            <div class="mt-0.5 text-2xl font-bold tabular-nums text-slate-900">{{ $ringkasan['total'] }}</div>
         </div>
-        <div class="rounded-lg border border-gray-200 bg-white p-4">
-            <div class="text-xs font-medium text-gray-500">Belum Dibaca</div>
-            <div class="mt-2 text-2xl font-bold text-brand-700">{{ $ringkasan['belum_dibaca'] }}</div>
+        <div class="px-5 py-3.5">
+            <div class="text-xs font-medium text-slate-500">Belum Dibaca</div>
+            <div class="mt-0.5 text-2xl font-bold tabular-nums text-teal-700">{{ $ringkasan['belum_dibaca'] }}</div>
         </div>
-        <div class="rounded-lg border border-gray-200 bg-white p-4">
-            <div class="text-xs font-medium text-gray-500">Sudah Dibaca</div>
-            <div class="mt-2 text-2xl font-bold text-emerald-700">{{ $ringkasan['sudah_dibaca'] }}</div>
+        <div class="px-5 py-3.5">
+            <div class="text-xs font-medium text-slate-500">Sudah Dibaca</div>
+            <div class="mt-0.5 text-2xl font-bold tabular-nums text-slate-900">{{ $ringkasan['sudah_dibaca'] }}</div>
         </div>
     </div>
 
-    <form method="GET" action="{{ route('notifikasi.index') }}" class="mb-4 flex flex-wrap items-center gap-2">
-        <input
-            type="text"
-            name="cari"
-            value="{{ $cari }}"
-            placeholder="Cari judul, pesan, atau tiket URB-..."
-            class="w-full max-w-xs rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none"
-        >
+    <form method="GET" action="{{ route('notifikasi.index') }}"
+          class="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="min-w-[220px] flex-1">
+            <label for="cari" class="sr-only">Cari notifikasi</label>
+            <input id="cari" type="text" name="cari" value="{{ $cari }}"
+                   placeholder="Cari judul, pesan, atau tiket URB-..."
+                   class="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none">
+        </div>
 
-        <select name="status_baca" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+        <select name="status_baca" aria-label="Filter status baca"
+                class="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-teal-600 focus:outline-none">
             <option value="">Semua status baca</option>
             <option value="belum_dibaca" @selected($statusBaca === 'belum_dibaca')>Belum Dibaca</option>
             <option value="sudah_dibaca" @selected($statusBaca === 'sudah_dibaca')>Sudah Dibaca</option>
         </select>
 
-        <select name="tipe" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
+        <select name="tipe" aria-label="Filter jenis notifikasi"
+                class="min-h-[42px] rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-teal-600 focus:outline-none">
             <option value="">Semua jenis</option>
             @foreach ($daftarTipe as $opsiTipe)
                 <option value="{{ $opsiTipe }}" @selected($tipe === $opsiTipe)>
@@ -60,23 +60,20 @@
             @endforeach
         </select>
 
-        <button type="submit" class="rounded-lg bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900">Filter</button>
+        <x-button type="submit" size="sm">Filter</x-button>
         @if ($sedangDisaring)
-            <a href="{{ route('notifikasi.index') }}"
-               class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                Reset
-            </a>
+            <x-button :href="route('notifikasi.index')" variant="neutral" size="sm">Reset</x-button>
         @endif
     </form>
 
     <div class="space-y-3">
         @forelse ($daftarNotifikasi as $notifikasi)
-            <article class="rounded-xl border p-4 {{ $notifikasi->is_dibaca ? 'border-gray-200 bg-white' : 'border-brand-200 bg-brand-50/40' }}">
-                <div class="flex flex-wrap items-start justify-between gap-3">
+            <article class="rounded-2xl border p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] {{ $notifikasi->is_dibaca ? 'border-gray-200/80 bg-white' : 'border-teal-200 bg-teal-50/40' }}">
+                <div class="flex flex-wrap items-center justify-between gap-4">
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2 text-xs">
                             @if (! $notifikasi->is_dibaca)
-                                <span class="inline-flex items-center gap-1 rounded-full bg-brand-600 px-2 py-0.5 font-semibold text-white">
+                                <span class="inline-flex items-center gap-1 rounded-full bg-brand-700 px-2 py-0.5 font-semibold text-white">
                                     Baru
                                 </span>
                             @endif
@@ -100,9 +97,7 @@
                             <form method="POST" action="{{ route('notifikasi.baca', ['notifikasi' => $notifikasi, 'buka' => 1]) }}">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700">
-                                    Buka Detail
-                                </button>
+                                <x-button type="submit" size="sm" class="font-semibold">Buka Detail</x-button>
                             </form>
                         @endif
 
@@ -116,27 +111,26 @@
                             </form>
                         @endif
 
-                        <form method="POST" action="{{ route('notifikasi.destroy', $notifikasi) }}"
-                              onsubmit="return confirm('Hapus notifikasi ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 font-medium text-red-600 hover:bg-red-50">
-                                Hapus
-                            </button>
-                        </form>
+                        <button type="button"
+                                data-modal-hapus="modal-hapus-notifikasi"
+                                data-hapus-url="{{ route('notifikasi.destroy', $notifikasi) }}"
+                                data-hapus-nama="notifikasi {{ $notifikasi->judul }}"
+                                class="min-h-[40px] rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50">
+                            Hapus
+                        </button>
                     </div>
                 </div>
             </article>
         @empty
-            <div class="rounded-xl border border-gray-200 bg-white p-10 text-center text-sm text-gray-500">
-                @if ($sedangDisaring)
-                    Tidak ada notifikasi yang cocok dengan filter atau pencarian tersebut.
-                @else
-                    Belum ada notifikasi untuk akun Anda.
-                @endif
-            </div>
+            @if ($sedangDisaring)
+                <x-empty-state judul="Tidak ada notifikasi yang cocok dengan filter atau pencarian tersebut." />
+            @else
+                <x-empty-state judul="Belum ada notifikasi untuk akun Anda." />
+            @endif
         @endforelse
     </div>
 
-    <div class="mt-4">{{ $daftarNotifikasi->links() }}</div>
+    <x-pagination :paginator="$daftarNotifikasi" />
+
+    <x-modal-hapus id="modal-hapus-notifikasi" judul="Hapus Notifikasi" />
 @endsection

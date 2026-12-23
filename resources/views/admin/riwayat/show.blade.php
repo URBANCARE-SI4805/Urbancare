@@ -8,16 +8,14 @@
             <a href="{{ route('admin.riwayat.index') }}" class="text-sm text-brand-700 hover:underline">&larr; Kembali ke Riwayat Aktivitas</a>
             <h1 class="mt-1 text-2xl font-bold text-gray-900">Timeline Riwayat Laporan</h1>
             <div class="mt-2 flex flex-wrap items-center gap-2">
-                <span class="font-mono text-sm font-semibold text-brand-700">{{ $laporan->nomor_tiket }}</span>
-                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ \App\Models\StatusLaporan::warna((int) $laporan->id_status) }}">
-                    {{ $laporan->status?->nama_status ?? '-' }}
-                </span>
+                <span class="font-mono text-sm font-semibold text-teal-700 tabular-nums">{{ $laporan->nomor_tiket }}</span>
+                <x-badge-status :status="$laporan->status?->nama_status ?? '-'" />
             </div>
         </div>
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-        <section class="rounded-lg border border-gray-200 bg-white p-5 lg:col-span-1">
+        <section class="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:sticky lg:top-24 lg:col-span-1 lg:self-start">
             <h2 class="text-base font-semibold text-gray-900">Ringkasan Laporan</h2>
             <p class="mt-2 text-sm font-medium text-gray-900">{{ $laporan->judul }}</p>
 
@@ -53,7 +51,7 @@
             </dl>
         </section>
 
-        <section class="rounded-lg border border-gray-200 bg-white p-5 lg:col-span-2">
+        <section class="rounded-2xl border border-gray-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
             <div class="mb-4 flex items-center justify-between gap-2">
                 <h2 class="text-base font-semibold text-gray-900">Kronologi Perubahan Status &amp; Aktivitas</h2>
                 <span class="text-xs text-gray-500">{{ $laporan->riwayatLaporan->count() }} catatan</span>
@@ -67,12 +65,10 @@
                 <ol class="space-y-4 border-l-2 border-gray-200 pl-5">
                     @foreach ($laporan->riwayatLaporan as $riwayat)
                         <li class="relative rounded-lg border border-gray-200 bg-gray-50 p-4">
-                            <span class="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-white bg-brand-600"></span>
+                            <span class="absolute -left-[27px] top-5 h-3 w-3 rounded-full border-2 border-white bg-brand-700"></span>
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ \App\Models\StatusLaporan::warna((int) $riwayat->id_status) }}">
-                                        {{ $riwayat->status?->nama_status ?? '-' }}
-                                    </span>
+                                    <x-badge-status :status="$riwayat->status?->nama_status ?? '-'" />
                                     <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold {{ \App\Models\RiwayatLaporan::warnaPeran($riwayat->user?->role) }}">
                                         {{ $riwayat->labelPeranPelaku() }}
                                     </span>

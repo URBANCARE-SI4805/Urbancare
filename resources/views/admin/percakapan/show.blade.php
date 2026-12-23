@@ -81,7 +81,7 @@
                 @error('isi_pesan')
                     <p class="text-xs text-red-600">{{ $message }}</p>
                 @enderror
-                <button type="submit" class="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+                <button type="submit" class="rounded-lg bg-brand-700 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-800">
                     Kirim Balasan
                 </button>
             </form>

@@ -7,16 +7,77 @@
 @source "../**/*.vue";
 
 @theme {
-    --color-brand-50: var(--color-teal-50);
-    --color-brand-100: var(--color-teal-100);
-    --color-brand-200: var(--color-teal-200);
-    --color-brand-300: var(--color-teal-300);
-    --color-brand-600: var(--color-teal-600);
-    --color-brand-700: var(--color-teal-700);
-    --color-brand-800: var(--color-teal-800);
-    --color-brand-900: var(--color-teal-900);
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --color-canvas: #f4f5f7;
+    --color-brand-50: #f0fdfa;
+    --color-brand-100: #ccfbf1;
+    --color-brand-200: #99f6e4;
+    --color-brand-300: #5eead4;
+    --color-brand-600: #0d9488;
+    --color-brand-700: #0f766e;
+    --color-brand-800: #115e59;
+    --color-brand-900: #134e4a;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+        max-width: 100%;
+    }
+
+    @media (min-width: 2200px) {
+        html {
+            font-size: 112.5%;
+        }
+    }
+
+    body {
+        background-color: var(--color-canvas);
+        color: #0f172a;
+        font-size: 1rem;
+        line-height: 1.55;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    main h1 {
+        font-size: 1.625rem;
+        line-height: 1.25;
+    }
+
+    @media (min-width: 640px) {
+        main h1 {
+            font-size: 1.875rem;
+            line-height: 1.2;
+        }
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled {
+        cursor: not-allowed;
+    }
+
+    select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1.125rem 1.125rem;
+        padding-right: 2.5rem !important;
+    }
 }
 
 dialog:modal {

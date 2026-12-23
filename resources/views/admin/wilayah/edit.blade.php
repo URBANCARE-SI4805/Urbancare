@@ -3,11 +3,11 @@
 @section('title', 'Ubah Wilayah')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold text-gray-900">Ubah Wilayah</h1>
-
-    <form method="POST" action="{{ route('admin.wilayah.update', $wilayah) }}" class="max-w-xl rounded-lg border border-gray-200 bg-white p-6">
-        @csrf
-        @method('PUT')
-        @include('admin.wilayah._form')
-    </form>
+    <x-form-page title="Ubah Wilayah" subtitle="Perbarui nama atau hierarki wilayah." :back-url="route('admin.wilayah.index')" back-label="Kembali ke Daftar Wilayah">
+        <form method="POST" action="{{ route('admin.wilayah.update', $wilayah) }}">
+            @csrf
+            @method('PUT')
+            @include('admin.wilayah._form')
+        </form>
+    </x-form-page>
 @endsection

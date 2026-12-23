@@ -9,50 +9,17 @@
     <form method="POST" action="{{ route('register.proses') }}" class="mt-6 space-y-4">
         @csrf
 
-        <div>
-            <label for="name" class="block text-sm font-medium text-gray-700">Nama lengkap</label>
-            <input id="name" type="text" name="name" value="{{ old('name') }}" required maxlength="100" autofocus autocomplete="name"
-                   class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
-            @error('name')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-input name="name" label="Nama lengkap" type="text" required maxlength="100" autofocus autocomplete="name" />
 
-        <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-            <input id="email" type="email" name="email" value="{{ old('email') }}" required maxlength="100" autocomplete="username"
-                   class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
-            @error('email')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-input name="email" label="Email" type="email" required maxlength="100" autocomplete="username" />
 
-        <div>
-            <label for="no_hp" class="block text-sm font-medium text-gray-700">Nomor HP</label>
-            <input id="no_hp" type="tel" name="no_hp" value="{{ old('no_hp') }}" required inputmode="numeric" placeholder="081234567890" autocomplete="tel"
-                   class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
-            @error('no_hp')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-input name="no_hp" label="Nomor HP" type="tel" required inputmode="numeric" placeholder="081234567890" autocomplete="tel" />
 
-        <div>
-            <label for="password" class="block text-sm font-medium text-gray-700">Kata sandi</label>
-            <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"
-                   class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
-            <p class="mt-1 text-xs text-gray-500">Minimal 8 karakter.</p>
-            @error('password')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-            @enderror
-        </div>
+        <x-input name="password" label="Kata sandi" type="password" required minlength="8" autocomplete="new-password" hint="Minimal 8 karakter." />
 
-        <div>
-            <label for="password_confirmation" class="block text-sm font-medium text-gray-700">Konfirmasi kata sandi</label>
-            <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
-                   class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600">
-        </div>
+        <x-input name="password_confirmation" label="Konfirmasi kata sandi" type="password" required autocomplete="new-password" />
 
-        <button type="submit" class="w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Daftar</button>
+        <x-button type="submit" class="w-full font-semibold">Daftar</x-button>
     </form>
 
     <p class="mt-6 text-center text-sm text-gray-600">

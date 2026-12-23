@@ -89,9 +89,12 @@ class UlasanDanAspirasiBrowserTest extends DuskTestCase
             $ulasan->refresh();
             $this->assertSame(3, $ulasan->rating);
 
-            // Hapus ulasan, laporan kembali siap diulas
-            $browser->press('form[action$="/warga/ulasan/'.$ulasan->id_ulasan.'"] button')
-                ->acceptDialog()
+            // Hapus ulasan dengan modal konfirmasi, laporan kembali siap diulas
+            $browser->click('button[data-hapus-url$="/warga/ulasan/'.$ulasan->id_ulasan.'"]')
+                ->waitFor('#modal-hapus-ulasan-warga[open]')
+                ->within('#modal-hapus-ulasan-warga', function (Browser $modal) {
+                    $modal->press('Ya, Hapus');
+                })
                 ->waitForText('berhasil dihapus')
                 ->assertDontSee('Sempat tersumbat lagi setelah hujan deras.')
                 ->assertPresent('a[href$="/warga/laporan/'.$laporan->id_laporan.'/ulasan/buat"]');

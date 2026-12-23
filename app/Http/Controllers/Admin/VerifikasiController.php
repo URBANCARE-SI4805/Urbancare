@@ -9,6 +9,7 @@ use App\Http\Requests\TolakLaporanRequest;
 use App\Models\KategoriMasalah;
 use App\Models\Laporan;
 use App\Models\Prioritas;
+use App\Models\RiwayatLaporan;
 use App\Models\StatusLaporan;
 use App\Models\UnitPenanganan;
 use App\Models\Wilayah;
@@ -56,12 +57,37 @@ class VerifikasiController extends Controller
     {
         $laporan->load(['pelapor', 'kategori', 'wilayah.induk', 'fasilitas', 'status', 'fotoKerusakan']);
 
+        $riwayatStatus = RiwayatLaporan::query()
+            ->with(['status', 'user'])
+            ->where('id_laporan', $laporan->id_laporan)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $laporanPelaporLain = Laporan::query()
+            ->with('status')
+            ->where('id_pelapor', $laporan->id_pelapor)
+            ->where('id_laporan', '!=', $laporan->id_laporan)
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+
+        $laporanSerupaWilayah = Laporan::query()
+            ->with(['status', 'kategori'])
+            ->where('id_wilayah', $laporan->id_wilayah)
+            ->where('id_laporan', '!=', $laporan->id_laporan)
+            ->latest('created_at')
+            ->limit(5)
+            ->get();
+
         return view('admin.verifikasi.show', [
             'laporan' => $laporan,
             'menunggu' => (int) $laporan->id_status === StatusLaporan::MENUNGGU_VERIFIKASI,
             'daftarKategori' => KategoriMasalah::orderBy('nama_kategori')->get(),
             'daftarPrioritas' => Prioritas::orderBy('id_prioritas')->get(),
             'daftarUnit' => UnitPenanganan::orderBy('nama_unit')->get(),
+            'riwayatStatus' => $riwayatStatus,
+            'laporanPelaporLain' => $laporanPelaporLain,
+            'laporanSerupaWilayah' => $laporanSerupaWilayah,
         ]);
     }
 

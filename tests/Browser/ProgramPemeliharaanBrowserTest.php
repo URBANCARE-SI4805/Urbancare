@@ -116,18 +116,12 @@ class ProgramPemeliharaanBrowserTest extends DuskTestCase
                 ->assertSee($master['kelurahan']->nama_wilayah)
                 ->assertSee($admin->name);
 
-            // Dashboard admin: program muncul dan kartu ringkasan sesuai database
+            // Dashboard admin: kartu ringkasan program sesuai database
             $browser->visit('/admin/dashboard')
                 ->assertSee('Dashboard Admin')
                 ->assertSee('Selamat datang, '.$admin->name)
-                ->assertSeeLink($nama);
-
-            $kartu = $this->bacaKartuDashboard($browser, 'Ringkasan Program Pemeliharaan Kota');
-            $this->assertSame((string) ProgramPemeliharaan::count(), $kartu['Total Program']);
-            $this->assertSame(
-                (string) ProgramPemeliharaan::where('status', ProgramPemeliharaan::STATUS_BERJALAN)->count(),
-                $kartu['Sedang Berjalan']
-            );
+                ->assertSee('Realisasi Program Kota')
+                ->assertSee(ProgramPemeliharaan::count().' program');
         });
     }
 

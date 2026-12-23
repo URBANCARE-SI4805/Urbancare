@@ -3,61 +3,73 @@
 @section('title', 'Wilayah')
 
 @section('content')
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold text-gray-900">Wilayah</h1>
-        <a href="{{ route('admin.wilayah.create') }}" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">+ Tambah Kecamatan</a>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Wilayah</h1>
+            <p class="mt-0.5 text-base text-slate-500">Kelola daftar kecamatan dan kelurahan di wilayah layanan kota.</p>
+        </div>
+        <x-button :href="route('admin.wilayah.create')">+ Tambah Kecamatan</x-button>
     </div>
 
-    <form method="GET" action="{{ route('admin.wilayah.index') }}" class="mb-4 flex gap-2">
-        <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari kecamatan atau kelurahan..."
-               class="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-600 focus:outline-none">
-        <button type="submit" class="rounded-lg bg-gray-800 px-4 py-2 text-sm text-white hover:bg-gray-900">Cari</button>
+    <form method="GET" action="{{ route('admin.wilayah.index') }}"
+          class="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div class="min-w-[220px] flex-1">
+            <label for="cari" class="sr-only">Cari kecamatan atau kelurahan</label>
+            <input id="cari" type="text" name="cari" value="{{ $cari }}" placeholder="Cari kecamatan atau kelurahan..."
+                   class="min-h-[42px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none">
+        </div>
+        <x-button type="submit" size="sm">Cari</x-button>
         @if ($cari !== '')
-            <a href="{{ route('admin.wilayah.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Reset</a>
+            <x-button :href="route('admin.wilayah.index')" variant="neutral" size="sm">Reset</x-button>
         @endif
     </form>
 
     <div class="space-y-3">
         @forelse ($daftarKecamatan as $kecamatan)
-            <details class="rounded-lg border border-gray-200 bg-white" @if ($cari !== '') open @endif>
-                <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 p-4">
-                    <span>
-                        <span class="font-semibold text-gray-900">{{ $kecamatan->nama_wilayah }}</span>
-                        <span class="ml-2 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{{ $kecamatan->kelurahan_count }} kelurahan</span>
+            <details class="group overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]" @if ($cari !== '') open @endif>
+                <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50/70">
+                    <span class="flex items-center gap-2.5">
+                        <svg class="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
+                        </svg>
+                        <span class="font-semibold text-slate-900">{{ $kecamatan->nama_wilayah }}</span>
+                        <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-teal-800">{{ $kecamatan->kelurahan_count }} kelurahan</span>
                     </span>
-                    <span class="flex items-center gap-3 text-sm">
-                        <a href="{{ route('admin.wilayah.create', ['induk' => $kecamatan->id_wilayah]) }}" class="text-brand-700 hover:underline">Tambah Kelurahan</a>
-                        <a href="{{ route('admin.wilayah.edit', $kecamatan) }}" class="text-brand-700 hover:underline">Ubah</a>
-                        <form method="POST" action="{{ route('admin.wilayah.destroy', $kecamatan) }}"
-                              onsubmit="return confirm('Hapus kecamatan &quot;{{ addslashes($kecamatan->nama_wilayah) }}&quot;?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:underline">Hapus</button>
-                        </form>
+                    <span class="flex items-center gap-4 text-sm font-medium">
+                        <a href="{{ route('admin.wilayah.create', ['induk' => $kecamatan->id_wilayah]) }}" class="text-teal-700 hover:underline">Tambah Kelurahan</a>
+                        <a href="{{ route('admin.wilayah.edit', $kecamatan) }}" class="text-slate-600 hover:text-teal-700 hover:underline">Ubah</a>
+                        <button type="button"
+                                data-modal-hapus="modal-hapus-wilayah"
+                                data-hapus-url="{{ route('admin.wilayah.destroy', $kecamatan) }}"
+                                data-hapus-nama="kecamatan {{ $kecamatan->nama_wilayah }}"
+                                class="text-rose-600 hover:underline">Hapus</button>
                     </span>
                 </summary>
 
-                <ul class="divide-y divide-gray-100 border-t border-gray-100">
+                <ul class="divide-y divide-slate-100 border-t border-slate-100 bg-slate-50/40">
                     @forelse ($kecamatan->kelurahan as $kelurahan)
                         <li class="flex items-center justify-between gap-3 px-6 py-3 text-sm">
-                            <span>{{ $kelurahan->nama_wilayah }}</span>
-                            <span class="flex items-center gap-3">
-                                <a href="{{ route('admin.wilayah.edit', $kelurahan) }}" class="text-brand-700 hover:underline">Ubah</a>
-                                <form method="POST" action="{{ route('admin.wilayah.destroy', $kelurahan) }}"
-                                      onsubmit="return confirm('Hapus kelurahan &quot;{{ addslashes($kelurahan->nama_wilayah) }}&quot;?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline">Hapus</button>
-                                </form>
+                            <span class="font-medium text-slate-700">{{ $kelurahan->nama_wilayah }}</span>
+                            <span class="flex items-center gap-4 text-xs font-semibold">
+                                <a href="{{ route('admin.wilayah.edit', $kelurahan) }}" class="text-teal-700 hover:underline">Ubah</a>
+                                <button type="button"
+                                        data-modal-hapus="modal-hapus-wilayah"
+                                        data-hapus-url="{{ route('admin.wilayah.destroy', $kelurahan) }}"
+                                        data-hapus-nama="kelurahan {{ $kelurahan->nama_wilayah }}"
+                                        class="text-rose-600 hover:underline">Hapus</button>
                             </span>
                         </li>
                     @empty
-                        <li class="px-6 py-3 text-sm text-gray-500">Belum ada kelurahan.</li>
+                        <li class="px-6 py-3 text-sm text-slate-500">Belum ada kelurahan.</li>
                     @endforelse
                 </ul>
             </details>
         @empty
-            <div class="rounded-lg border border-gray-200 bg-white p-6 text-center text-gray-500">Belum ada data wilayah.</div>
+            <x-empty-state judul="Belum ada data wilayah." deskripsi="Tambahkan kecamatan pertama untuk mulai mengelola wilayah kota.">
+                <x-button :href="route('admin.wilayah.create')">+ Tambah Kecamatan</x-button>
+            </x-empty-state>
         @endforelse
     </div>
+
+    <x-modal-hapus id="modal-hapus-wilayah" judul="Hapus Wilayah" />
 @endsection

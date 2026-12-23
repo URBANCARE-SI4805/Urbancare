@@ -27,7 +27,7 @@ class UnitPenangananController extends Controller
             })
             ->when($idKategori !== '', fn ($query) => $query->where('id_kategori', $idKategori))
             ->orderBy('nama_unit')
-            ->paginate(10)
+            ->paginate(15)
             ->withQueryString();
 
         return view('admin.unit.index', [

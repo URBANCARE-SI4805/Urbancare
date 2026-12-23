@@ -45,11 +45,11 @@ class RiwayatTimelineBrowserTest extends DuskTestCase
     {
         return $browser->script(<<<'JS'
             return Array.from(document.querySelectorAll('section ol > li')).map(function (li) {
-                var span = li.querySelectorAll('span');
+                var badges = li.querySelector('div > div').children;
                 return {
-                    status: span[1].textContent.trim(),
-                    peran: span[2].textContent.trim(),
-                    nama: span[3].textContent.trim(),
+                    status: badges[0].textContent.trim(),
+                    peran: badges[1].textContent.trim(),
+                    nama: badges[2].textContent.trim(),
                     catatan: li.querySelector('p').textContent.trim()
                 };
             });

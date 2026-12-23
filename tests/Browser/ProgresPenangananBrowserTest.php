@@ -80,7 +80,9 @@ class ProgresPenangananBrowserTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($petugas, $laporan, $catatanProgres, $hasil) {
             $this->masukSebagai($browser, $petugas, '/petugas/dashboard')
                 ->visit('/petugas/tugas')
-                ->click('a[href$="/petugas/tugas/'.$laporan->id_laporan.'"]')
+                ->within('.hidden.md\\:block', function (Browser $tabel) use ($laporan) {
+                    $tabel->click('a[href$="/petugas/tugas/'.$laporan->id_laporan.'"]');
+                })
                 ->waitForText('Detail Tugas Penanganan')
                 ->assertSee($laporan->judul)
                 ->assertSee('Belum ada pembaruan progres penanganan.')

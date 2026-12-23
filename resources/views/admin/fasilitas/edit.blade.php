@@ -3,11 +3,11 @@
 @section('title', 'Ubah Fasilitas Kota')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold text-gray-900">Ubah Fasilitas Kota</h1>
-
-    <form method="POST" action="{{ route('admin.fasilitas.update', $fasilitas) }}" class="max-w-xl rounded-lg border border-gray-200 bg-white p-6">
-        @csrf
-        @method('PUT')
-        @include('admin.fasilitas._form')
-    </form>
+    <x-form-page title="Ubah Fasilitas Kota" subtitle="Perbarui informasi fasilitas kota yang terdaftar." :back-url="route('admin.fasilitas.index')" back-label="Kembali ke Daftar Fasilitas">
+        <form method="POST" action="{{ route('admin.fasilitas.update', $fasilitas) }}">
+            @csrf
+            @method('PUT')
+            @include('admin.fasilitas._form')
+        </form>
+    </x-form-page>
 @endsection

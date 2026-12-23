@@ -3,10 +3,10 @@
 @section('title', 'Tambah Fasilitas Kota')
 
 @section('content')
-    <h1 class="mb-4 text-2xl font-bold text-gray-900">Tambah Fasilitas Kota</h1>
-
-    <form method="POST" action="{{ route('admin.fasilitas.store') }}" class="max-w-xl rounded-lg border border-gray-200 bg-white p-6">
-        @csrf
-        @include('admin.fasilitas._form')
-    </form>
+    <x-form-page title="Tambah Fasilitas Kota" subtitle="Tambahkan data fasilitas publik beserta wilayah dan alamatnya." :back-url="route('admin.fasilitas.index')" back-label="Kembali ke Daftar Fasilitas">
+        <form method="POST" action="{{ route('admin.fasilitas.store') }}">
+            @csrf
+            @include('admin.fasilitas._form')
+        </form>
+    </x-form-page>
 @endsection

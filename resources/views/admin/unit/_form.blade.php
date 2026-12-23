@@ -59,7 +59,7 @@
     </div>
 
     <div class="flex items-center gap-2 pt-2">
-        <button type="submit" class="cursor-pointer rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700">Simpan</button>
+        <button type="submit" class="cursor-pointer rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800">Simpan</button>
         <a href="{{ route('admin.unit.index') }}" class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100">Batal</a>
     </div>
 </div>

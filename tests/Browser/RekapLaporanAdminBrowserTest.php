@@ -64,9 +64,11 @@ class RekapLaporanAdminBrowserTest extends DuskTestCase
     {
         return $browser->script(<<<'JS'
             var hasil = {};
-            document.querySelectorAll('.lg\\:grid-cols-5 > div').forEach(function (kartu) {
+            document.querySelectorAll('.sm\\:grid-cols-5 > div').forEach(function (kartu) {
                 var isi = kartu.querySelectorAll('div');
-                hasil[isi[0].textContent.trim()] = isi[1].textContent.trim();
+                if (isi.length >= 2) {
+                    hasil[isi[0].textContent.trim()] = isi[1].textContent.trim();
+                }
             });
             return hasil;
         JS)[0];
@@ -81,7 +83,9 @@ class RekapLaporanAdminBrowserTest extends DuskTestCase
             $this->masukSebagai($browser, $admin, '/admin/dashboard')
                 ->visit('/admin/laporan')
                 ->assertSee('Rekap & Semua Laporan')
-                ->select('kategori', (string) $data['master']['kategori']->id_kategori)
+                ->script("document.querySelectorAll('details').forEach(function (d) { d.open = true; });");
+
+            $browser->select('kategori', (string) $data['master']['kategori']->id_kategori)
                 ->waitForReload(fn (Browser $b) => $b->press('Terapkan Filter'))
                 ->assertQueryStringHas('kategori', (string) $data['master']['kategori']->id_kategori)
                 ->assertSee($data['menunggu']->judul)

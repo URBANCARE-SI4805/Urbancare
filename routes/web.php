@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasiCont
 use App\Http\Controllers\Admin\LaporanController as AdminLaporanController;
 use App\Http\Controllers\Admin\PenugasanController;
 use App\Http\Controllers\Admin\PercakapanBantuanController as AdminPercakapanBantuanController;
+use App\Http\Controllers\Admin\PetugasController as AdminPetugasController;
 use App\Http\Controllers\Admin\PrioritasController;
 use App\Http\Controllers\Admin\ProgramPemeliharaanController;
 use App\Http\Controllers\Admin\RiwayatLaporanController as AdminRiwayatLaporanController;
@@ -92,6 +93,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::resource('inventaris', InventarisMaterialController::class)
         ->parameters(['inventaris' => 'inventaris'])
+        ->except(['show']);
+
+    Route::resource('petugas', AdminPetugasController::class)
+        ->parameters(['petugas' => 'petugas'])
         ->except(['show']);
 });
 // === Akhir PBI-05 ===

@@ -46,7 +46,7 @@ class TugasSayaBrowserTest extends DuskTestCase
         return $browser->script(<<<'JS'
             var hasil = {};
             document.querySelectorAll('a[href*="/petugas/tugas?status="]').forEach(function (kartu) {
-                var label = kartu.querySelector('span').textContent.trim();
+                var label = kartu.querySelector('div').textContent.trim();
                 hasil[label] = kartu.querySelector('p').textContent.trim();
             });
             return hasil;
