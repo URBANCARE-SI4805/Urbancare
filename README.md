@@ -9,14 +9,14 @@ UrbanCare melayani tiga peran (*role*) pengguna utama:
 | Role | Hak Akses & Peran Utama |
 | :--- | :--- |
 | **Warga** (`warga`) | Registrasi & login, beranda layanan, membuat & mengelola laporan kerusakan, melacak 6 status laporan, menerima notifikasi, memberi ulasan penanganan selesai, mengirim aspirasi & saran, menggunakan chat bantuan, serta membaca konten edukasi kota. |
-| **Admin** (`admin`) | Mengelola data master (wilayah, kategori masalah, prioritas, fasilitas kota, unit penanganan, inventaris material), memverifikasi laporan (terima/tolak), menugaskan petugas, memantau dashboard statistik & riwayat aktivitas sistem, mengelola program pemeliharaan kota, menanggapi aspirasi & chat bantuan, serta mengelola konten edukasi kota. |
+| **Admin** (`admin`) | Mengelola data master (wilayah, kategori masalah, prioritas, fasilitas kota, unit penanganan, inventaris material) & akun petugas lapangan, memverifikasi laporan (terima/tolak), menugaskan petugas, memantau dashboard statistik & riwayat aktivitas sistem, merekap & mengekspor laporan ke CSV, mengelola program pemeliharaan kota, menanggapi aspirasi & chat bantuan, serta mengelola konten edukasi kota. |
 | **Petugas** (`petugas`) | Melihat dashboard daftar tugas aktif, mencatat hasil inspeksi kondisi fasilitas kota, mengatur jadwal penanganan laporan, serta memperbarui progres (*Diproses*) dan menyelesaikan penanganan (*Selesai*) disertai foto bukti lapangan. |
 
 ---
 
 ## 👥 Tim Pengembang (Kelompok B-C — SI-48-05)
 
-Setiap anggota memiliki alokasi resmi **3 Product Backlog Item (PBI)** serta tanggung jawab **pengujian silang (*Cross-Testing UAT*) terhadap 3 PBI milik anggota lain**:
+Setiap anggota memiliki alokasi resmi **3–4 Product Backlog Item (PBI)** serta tanggung jawab **pengujian silang (*Cross-Testing UAT*) terhadap 3 PBI milik anggota lain**:
 
 | NIM | Nama Lengkap | Alokasi PBI Pengembangan | Alokasi Cross-Testing UAT (3 Skenario) |
 | :--- | :--- | :--- | :--- |
@@ -27,6 +27,8 @@ Setiap anggota memiliki alokasi resmi **3 Product Backlog Item (PBI)** serta tan
 | `102022430002` | **Farhan Zulfadhli** | `PBI-05` (`SCRUM-16`), `PBI-08` (`SCRUM-12`), `PBI-13` (`SCRUM-18`) | Menguji `PBI-03`, `PBI-09`, `PBI-14` (karya Lutfi) |
 
 ### Daftar Product Backlog & Sprint Jira (`UrbanCare Kelompok B-C`)
+
+**Status implementasi:** kode fitur `PBI-01` s.d. `PBI-16` sudah tersedia. `PBI-17` (pelaksanaan & dokumentasi Cross-UAT) dikerjakan bersama oleh tim.
 
 | Sprint Jira | Jira Key | PBI | Kebutuhan | Fitur / Pekerjaan | PIC |
 | :--- | :---: | :---: | :--- | :--- | :--- |
@@ -54,11 +56,13 @@ Setiap anggota memiliki alokasi resmi **3 Product Backlog Item (PBI)** serta tan
 
 - **Autentikasi & Otorisasi Berbasis Role (`KP-01`–`KP-03`):** Registrasi warga, login/logout, dan pembatasan hak akses rute menggunakan `RoleMiddleware` (`warga`, `admin`, `petugas`).
 - **Manajemen Data Master (`KF-04`–`KF-06`, `KF-08`, `KF-09`, `KF-15`):** Pengelolaan kecamatan, kelurahan berjenjang, kategori masalah, prioritas, fasilitas kota, unit penanganan, dan inventaris material (dengan filter status stok).
+- **Manajemen Akun Petugas:** Admin menambah, mencari, mengubah, dan menghapus akun petugas lapangan. Petugas yang sudah memiliki laporan, jadwal, inspeksi, progres, atau riwayat tidak dapat dihapus agar catatan penanganan tetap utuh.
 - **Pelaporan Kerusakan Fasilitas (`KF-01`):** Warga mengirim laporan terstruktur bernomor tiket (`URB-YYYY-NNNN`) lengkap dengan judul, kategori, wilayah, lokasi, deskripsi, dan 1–3 foto kerusakan.
 - **Verifikasi & Penugasan (`KP-05`–`KP-07`):** Admin menyetujui laporan (menetapkan kategori, prioritas, & unit) atau menolaknya disertai alasan, lalu menugaskan Petugas yang memantaunya lewat dashboard tugas.
 - **Inspeksi, Jadwal, & Bukti Penanganan (`KF-07`, `KF-10`, `KF-11`):** Petugas mencatat inspeksi fasilitas, menyusun jadwal penanganan, memperbarui progres (*Diproses*), dan menyelesaikan tugas (*Selesai*) dengan unggahan foto bukti wajib.
-- **Dashboard Admin & Program Pemeliharaan (`KP-04`, `KF-12`):** Statistik agregat laporan per status/kategori/prioritas serta pengelolaan program pemeliharaan fasilitas kota.
-- **Pelacakan, Ulasan, & Aspirasi Warga (`KP-08`, `KF-02`, `KF-03`):** Pelacakan kronologi penanganan, pemberian rating/ulasan pada laporan *Selesai*, serta pengiriman aspirasi & saran yang dapat ditanggapi Admin.
+- **Dashboard Admin & Program Pemeliharaan (`KP-04`, `KF-12`):** Statistik laporan per status dan kategori, daftar laporan terbaru, serta pengelolaan program pemeliharaan fasilitas kota.
+- **Rekap & Ekspor Laporan (`KP-11`):** Admin menyaring seluruh laporan berdasarkan periode, status, kategori, wilayah, atau kata kunci, lalu mengekspor hasilnya ke CSV (UTF-8). Isian yang menyerupai rumus dinetralkan agar aman dibuka di aplikasi spreadsheet.
+- **Pelacakan, Ulasan, & Aspirasi Warga (`KP-08`, `KF-02`, `KF-03`):** Pelacakan nomor tiket tanpa login (alamat persis dan nama petugas hanya tampil untuk pelapor, admin, dan petugas yang ditugaskan), pemberian rating/ulasan pada laporan *Selesai*, serta pengiriman aspirasi & saran yang dapat ditanggapi Admin.
 - **Notifikasi & Riwayat Aktivitas Sistem (`KP-09`, `KP-10`):** Pemberitahuan otomatis pada setiap transisi status laporan/penugasan beserta log audit riwayat aktivitas secara kronologis.
 - **Chat Bantuan & Konten Edukasi Kota (`KF-13`, `KF-14`):** Ruang percakapan bantuan Warga–Admin serta publikasi artikel edukasi pemeliharaan fasilitas kota.
 
@@ -79,7 +83,7 @@ Menunggu Verifikasi ──(Admin menolak + alasan)──► Ditolak
 | Kategori | Teknologi |
 | :--- | :--- |
 | **Backend** | Laravel 12, PHP 8.2+ (MVC + Domain Service Layer, Eloquent ORM) |
-| **Frontend** | Laravel Blade, Tailwind CSS |
+| **Frontend** | Laravel Blade, Tailwind CSS 4, komponen Blade bersama (`resources/views/components`) |
 | **Asset Bundler** | Vite |
 | **Database** | MySQL (XAMPP) |
 | **Automated Testing** | PHPUnit (Unit Testing & Feature Testing) + Laravel Dusk (`artisan dusk` Browser Testing) |
@@ -112,7 +116,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan konfigurasi `APP_URL` dan database MySQL pada file `.env`:
+Buat database MySQL kosong (misalnya `urbancarev1`), lalu sesuaikan `APP_URL` dan koneksi database pada file `.env`:
 
 ```env
 APP_URL=http://127.0.0.1:8000
@@ -120,7 +124,7 @@ APP_URL=http://127.0.0.1:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=urbancare
+DB_DATABASE=urbancarev1
 DB_USERNAME=root
 DB_PASSWORD=
 ```
@@ -175,12 +179,14 @@ php artisan dusk
 php artisan optimize:clear
 ```
 
+> **Catatan:** PHPUnit memakai SQLite `:memory:` sehingga tidak menyentuh database lokal. Dusk memakai database MySQL yang sama dengan aplikasi; data ujinya dihapus kembali setelah setiap tes, jadi jalankan hanya pada database pengembangan. Jalankan `npm run build` sebelum Dusk jika tampilan berubah.
+
 ---
 
 ## 🤝 Alur Kontribusi & Tata Kelola Proyek
 
 1. **Branch Pribadi:** Seluruh pengembangan dikerjakan pada branch masing-masing anggota (dilarang commit langsung ke `main`).
 2. **Commit Bertahap & Jira Key:** Pecah perubahan secara *atomic* (target **20–25 commit bermakna per kontributor**) dan wajib awali setiap pesan commit serta judul Pull Request dengan Jira Issue Key (contoh: `SCRUM-19 Menambahkan migrasi tabel riwayat_laporan`).
-3. **Tata Kelola Jira:** Setiap PBI memiliki deskripsi terperinci, pembagian *Project Roles* terdokumentasi, aturan *Jira Automation* aktif, serta pencatatan tindak lanjut UAT pada PBI khusus (`SCRUM-21`).
+3. **Tata Kelola Jira:** Setiap PBI memiliki deskripsi terperinci, pembagian *Project Roles* terdokumentasi, aturan *Jira Automation* aktif, serta pencatatan tindak lanjut UAT pada PBI khusus (`SCRUM-25`).
 4. **Code Review & Cross-Testing UAT:** Setiap Pull Request ditinjau oleh rekan tim sebelum di-merge, diikuti pengujian UAT manual & otomatis (`artisan dusk`) secara silang (3 skenario per anggota).
 5. **Keamanan & Tenggat:** Jangan pernah meng-commit file `.env` atau kredensial rahasia. **Git Freeze: 20 Desember 2026.**
