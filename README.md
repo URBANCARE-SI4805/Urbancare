@@ -4,6 +4,8 @@
 
 UrbanCare adalah aplikasi web berbasis **Laravel 12** (*Three-Tier Monolithic MVC + Service Layer*) untuk melaporkan, mengelola, dan memantau permasalahan fasilitas kota—seperti jalan rusak, lampu penerangan mati, trotoar, drainase, halte, dan taman. Platform ini memusatkan alur pelaporan masyarakat, verifikasi admin, penugasan petugas lapangan, pemantauan progres penyelesaian dengan bukti foto, hingga evaluasi warga dalam satu sistem terpadu guna mendukung **SDG 11 (*Sustainable Cities and Communities*)**.
 
+🌐 **Aplikasi online:** [https://urbancare.my.id](https://urbancare.my.id)
+
 UrbanCare melayani tiga peran (*role*) pengguna utama:
 
 | Role | Hak Akses & Peran Utama |
@@ -143,7 +145,13 @@ php artisan serve
 
 Aplikasi dapat diakses melalui **http://127.0.0.1:8000** (gunakan `npm run dev` pada terminal terpisah saat pengembangan antarmuka).
 
+### Konfigurasi Production
+
+Pada server publik, setel `APP_ENV=production`, `APP_DEBUG=false`, dan `APP_URL=https://urbancare.my.id`. Middleware `PaksaHttps` mengalihkan pengunjung HTTP ke HTTPS berdasarkan header `CF-Visitor` dari Cloudflare, dan hanya aktif saat `APP_ENV=production`.
+
 ### Akun Demo Default (Hasil `db:seed`)
+
+> Akun berikut hanya untuk lingkungan lokal. Ganti kata sandinya jika seeder dijalankan di server publik.
 
 | Role | Nama | Email | Password |
 | :--- | :--- | :--- | :--- |
